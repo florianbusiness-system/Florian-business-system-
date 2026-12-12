@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLORIAN POS</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<!-- ============================================================
+
+  PARTE 0 - EDITAR AQUI - É A ÚNICA PARTE QUE PRECISAS MEXER
+
+
+  Para editar, muda só o que está entre " " 
+  Exemplo: "Florian Business" -> "Loja da Maria"
+  Não mexas no resto do ficheiro!
+============================================================ -->
+<script>
+  // ---------- EDITAR AQUI: DADOS DA TUA EMPRESA ----------
+  const CONFIG_EMPRESA = {
+    nome: "Florian Business & Services",
+    morada: "Av. De Moçambique, EN1 Marracuene",
+    telefone: "+258 85 171 8069",
+    telefone2: "+258 86 455 6114",
+    corPrincipal: "#1cc79a",
+    mensagemRecibo: "Obrigado pela sua compra! Volte sempre!"
+  };
+
+  // ---------- EDITAR AQUI: LOJAS ----------
+  const CONFIG_LOJAS_INICIAIS = [
+    { id: "castro", nome: "CASTRO - CellShop", morada: "Paragem Castro, EN1" },
+    { id: "bobole", nome: "BOBOLE", morada: "Bobole" }
+  ];
+
+  // ---------- EDITAR AQUI: UTILIZADORES E PINS ----------
+  // role: "admin" = dono, pode tudo
+  // role: "seller" = funcionário, só vende
+  const CONFIG_UTILIZADORES_INICIAIS = [
+    { nome: "Floriano Nhassengo", pin: "1234", cargo: "admin", loja: "all" },
+    { nome: "Liria Arlindo Halar", pin: "1111", cargo: "seller", loja: "castro" },
+    { nome: "Elton Arlindo Halar", pin: "2222", cargo: "seller", loja: "bobole" }
+  ];
+
+  // ---------- EDITAR AQUI: PRODUTOS INICIAIS ----------
+  // Para adicionar um produto novo, copia uma linha e muda:
+  // nome, preco, custo, atacado, qtdAtacado, stock, categoria, loja
+  const CONFIG_PRODUTOS_INICIAIS = [
+    { nome: "Cabo Oarmio TPC",        preco: 100, custo: 60,  atacado: 85,  qtdAtacado: 10, stock: 12, categoria: "Cell Shop",       loja: "castro" },
+    { nome: "Cabo USB oarmio TPC",    preco: 100, custo: 60,  atacado: 85,  qtdAtacado: 10, stock: 8,  categoria: "Cell Shop",       loja: "castro" },
+    { nome: "Bateria Bl-20Hi",        preco: 450, custo: 300, atacado: 400, qtdAtacado: 5,  stock: 5,  categoria: "Cell Shop",       loja: "castro" },
+    { nome: "Fogão Eléctrico RV",     preco: 400, custo: 280, atacado: 350, qtdAtacado: 3,  stock: 4,  categoria: "Electroferragem", loja: "bobole" },
+    { nome: "Máquina de BarBear",      preco: 300, custo: 200, atacado: 260, qtdAtacado: 5,  stock: 6,  categoria: "Electroferragem", loja: "bobole" },
+    { nome: "Cabo Audio Video 1.5m",   preco: 150, custo: 90,  atacado: 120, qtdAtacado: 10, stock: 9,  categoria: "Cell Shop",       loja: "castro" },
+    { nome: "Película Privacy A12",    preco: 150, custo: 80,  atacado: 120, qtdAtacado: 10, stock: 10, categoria: "Cell Shop",       loja: "castro" },
+    { nome: "Carregador 6A Oarmio",    preco: 400, custo: 250, atacado: 340, qtdAtacado: 5,  stock: 7,  categoria: "Cell Shop",       loja: "castro" }
+  ];
+</script>
+
+<style>
+  /* ============================================================
+     PARTE 1 - CORES E ESTILO
+     Se quiseres mudar a cor, muda só aqui em cima:
+     --verde é a cor principal
+  ============================================================ */
+  :root {
+    --verde: #1cc79a;
+    --escuro: #3a4656;
+    --cinza: #f1f2f3;
+  }
+    * { box-sizing: border-box; font-family: -apple-system, Arial, sans-serif; }
+  body { margin: 0; background: var(--cinza); color: #2b3340; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; border: 0; }
+  .hidden { display: none !important; }
+
+  /* ----- Topo ----- */
+  .top {
+    position: sticky; top: 0; background: #fff;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; z-index: 10;
+  }
+  .top h1 { font-size: 19px; margin: 0; flex: 1; }
+  .teal { background: var(--verde); color: #fff; }
+
+  /* ----- Formulários ----- */
+  .field {
+    width: 100%; padding: 14px;
+    border: 1px solid #e3e6ea; border-radius: 10px;
+    margin: 6px 0; background: #fff;
+  }
+  .field2 {
+    width: 100%; border: 0; border-bottom: 1px solid #e3e6ea;
+    padding: 14px 2px; font-size: 16px; background: transparent; outline: none;
+  }
+
+  /* ----- Home ----- */
+  .homeHead {
+    background: var(--escuro); color: #fff;
+    padding: 16px 16px 24px; border-radius: 0 0 24px 24px; text-align: center;
+  }
+  .homeHead .today { color: var(--verde); font-weight: bold; }
+  .homeHead .amt { font-size: 46px; font-weight: 800; }
+  .homeHead .sub { color: var(--verde); }
+  .logBtn {
+    background: var(--verde); color: #fff; width: 100%;
+    padding: 15px; border-radius: 8px; font-weight: bold; margin-top: 14px;
+  }
+  .cardBox { background: #fff; margin: 14px; border-radius: 12px; padding: 16px; }
+  .stockTop { display: flex; gap: 12px; }
+  .stockTop .l { width: 110px; text-align: center; border-right: 1px solid #eee; }
+  .stockTop .r { flex: 1; text-align: center; }
+  .prodBtn {
+    background: var(--verde); color: #fff; width: 100%;
+    padding: 12px; border-radius: 8px; font-weight: bold; margin-top: 8px;
+  }
+  .donut {
+    width: 132px; height: 132px; border-radius: 50%;
+    background: conic-gradient(var(--verde) 0 76%, #ff8c1a 76% 100%); position: relative;
+  }
+  .donut:after {
+    content: ""; position: absolute; inset: 28px;
+    background: #fff; border-radius: 50%;
+  }
+  .legend { font-size: 14px; line-height: 2.1; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .manageBtn {
+    width: 100%; padding: 13px; background: #fff;
+    border: 2px solid var(--verde); color: var(--verde);
+    border-radius: 8px; font-weight: bold;
+  }
+
+  /* ----- Menu lateral ----- */
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 84%; max-width: 340px; background: var(--escuro);
+    color: #fff; z-index: 50; display: flex; flex-direction: column; overflow: auto;
+  }
+  .drawer .head { padding: 18px 16px 10px; }
+  .drawer a {
+    display: flex; gap: 14px; padding: 13px 16px;
+    color: #fff; text-decoration: none; font-size: 17px;
+  }
+  .drawer a .num { background: var(--verde); font-size: 12px; padding: 2px 8px; border-radius: 20px; }
+  .drawer .new {
+    border: 1.5px solid var(--verde); color: var(--verde);
+    font-size: 11px; padding: 2px 8px; border-radius: 20px;
+  }
+
+  /* ----- Novo Produto ----- */
+  .npTop { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; }
+  .npTop h1 { flex: 1; font-size: 19px; margin: 0; }
+  .aiBtn {
+    border: 1.5px solid var(--verde); color: var(--verde); background: #fff;
+    padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: bold;
+  }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #eee; }
+  .tabs button { flex: 1; padding: 13px; background: #fff; font-weight: bold; color: #666; }
+  .tabs button.sel { color: var(--verde); border-bottom: 3px solid var(--verde); }
+  .preview {
+    width: 150px; height: 160px; background: #4a5a6e; color: #fff;
+    margin: 18px auto 6px; border-radius: 6px; position: relative; padding: 14px; overflow: hidden;
+  }
+  .preview .bigName { font-size: 22px; font-weight: 800; }
+  .preview .bot { position: absolute; bottom: 10px; left: 14px; font-size: 13px; z-index: 2; }
+  .rowLine {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 2px; border-bottom: 1px solid #eee; flex-wrap: wrap; gap: 6px;
+  }
+  .aiSmall { background: var(--verde); color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: bold; }
+
+  /* Botão Create - NO FIM, não tapa o Scanear */
+  .bottomBtn {
+    position: sticky; bottom: 0; padding: 10px; background: #fff;
+    z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,.08);
+  }
+  .bottomBtn button { width: 100%; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 17px; }
+  .toggle {
+    width: 46px; height: 26px; background: #d0d5da;
+    border-radius: 20px; position: relative; flex-shrink: 0;
+  }
+  .toggle.on { background: var(--verde); }
+  .toggle:after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; background: #fff; border-radius: 50%;
+  }
+  .toggle.on:after { left: 23px; }
+  .onhand { text-align: center; padding: 30px 0; }
+  .onhand .lbl { font-size: 28px; color: #bbb; }
+  .onhand .num { font-size: 90px; color: #333; font-weight: 300; line-height: 1; }
+
+  /* ----- Botões de baixo ----- */
+  .bottom {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; padding: 10px; border-top: 1px solid #eee;
+    display: flex; gap: 8px; z-index: 20;
+  }
+  .bottom button { flex: 1; padding: 15px; border-radius: 8px; font-weight: bold; }
+  .white { background: #fff; color: var(--verde); border: 2px solid var(--verde); }
+
+  /* ----- Logo ----- */
+  .homeLogo {
+    width: 90px; height: 90px; border-radius: 14px;
+    object-fit: contain; background: #fff; border: 1px solid #eee;
+    display: block; margin: 0 auto;
+  }
+  .homeLogoEmpty {
+    width: 90px; height: 90px; border-radius: 14px; background: #fff;
+    color: var(--verde); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 36px; border: 1px solid #eee; margin: 0 auto;
+  }
+  .userCard {
+    background: #fff; margin: 10px 14px; border-radius: 12px;
+    padding: 14px; display: flex; gap: 12px; align-items: center;
+  }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 50%; background: #37475a;
+    color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold;
+  }
+  .itemRow {
+    display: flex; gap: 12px; padding: 12px 14px;
+    background: #fff; border-bottom: 1px solid #eee; align-items: center;
+  }
+  .itemRow img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+
+  /* ----- Login ----- */
+  .login {
+    max-width: 430px; margin: 0 auto; padding: 16px; text-align: center;
+    min-height: 100vh; display: flex; flex-direction: column; background: #fff;
+  }
+  .loginBtn {
+    display: flex; gap: 12px; width: 100%; padding: 16px;
+    border: 1px solid #d8dde2; background: #fff; border-radius: 6px;
+    font-weight: bold; margin: 6px 0;
+  }
+  .bar { height: 18px; background: var(--verde); border-radius: 6px; margin: 6px 0; }
+  .barRow { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .barRow b { width: 70px; }
+  .chatBox { background: #fff; margin: 14px; border-radius: 12px; padding: 14px; min-height: 200px; }
+  .msg { background: #eafffa; padding: 10px; border-radius: 10px; margin: 6px 0; }
+  .msg.me { background: #eef1f3; text-align: right; }
+
+  /* ----- Checkout estilo Kyte ----- */
+  .kyteTop {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; background: #fff; position: sticky; top: 0; z-index: 10;
+  }
+  .kyteTop h1 { flex: 1; font-size: 21px; margin: 0; }
+  .kyteAddBtn { background: var(--verde); color: #fff; width: 42px; height: 42px; border-radius: 10px; font-size: 20px; }
+  .kyteSearchBar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #fff; border-bottom: 1px solid #eee;
+  }
+  .kyteSearchBar input { flex: 1; border: 0; outline: none; font-size: 16px; }
+  .kyteIconBtn { background: none; font-size: 22px; padding: 6px; }
+  .kyteQty { border: 1.5px solid #333; border-radius: 6px; padding: 4px 8px; font-weight: bold; font-size: 14px; }
+  .kyteCats {
+    display: flex; gap: 22px; padding: 12px 14px; background: #fff;
+    overflow-x: auto; white-space: nowrap; border-bottom: 1px solid #eee;
+  }
+  .kyteCats button { background: none; padding: 0; font-size: 14px; font-weight: 700; color: #8a94a3; }
+  .kyteCats button.sel { color: var(--verde); }
+  .kyteGrid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+    padding: 8px 8px 110px; background: #f1f2f3;
+  }
+  .kyteCard {
+    border-radius: 6px; overflow: hidden; background: #fff;
+    position: relative; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .kyteCard img { width: 100%; height: 118px; object-fit: cover; display: block; background: #e8ecf0; }
+  .kyteCard .kyteInfo { background: #4a5a6e; color: #fff; padding: 8px; min-height: 52px; }
+  .kyteCard .kyteName {
+    font-size: 13px; font-weight: 600; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;
+  }
+  .kyteCard .kytePrice { font-size: 13px; margin-top: 2px; }
+  .kyteCard .kyteOld { font-size: 12px; color: #c8d0d8; text-decoration: line-through; display: block; }
+  .kyteCard .kyteBadge {
+    position: absolute; top: 6px; left: 6px; background: var(--verde);
+    color: #fff; font-size: 10px; font-weight: bold; padding: 3px 7px; border-radius: 20px;
+  }
+  .kyteBottom { position: fixed; bottom: 0; left: 0; right: 0; padding: 10px; background: #fff; z-index: 20; }
+  .kyteBottom button {
+    width: 100%; padding: 16px; border-radius: 8px; font-weight: 700; font-size: 17px;
+    background: #fff; color: var(--verde); border: 2px solid var(--verde);
+  }
+  .kyteBottom button.hasItems { background: var(--verde); color: #fff; }
+
+  /* ----- Recibo limpo ----- */
+  .receiptFull { background: #fff; min-height: 100vh; padding: 0 0 100px; }
+  .receiptHeader { text-align: center; padding: 22px 18px 12px; border-bottom: 2px dashed #333; }
+  .receiptHeader img { width: 110px; height: 110px; object-fit: contain; border-radius: 12px; }
+  .receiptHeader h2 { margin: 10px 0 4px; font-size: 22px; }
+  .receiptHeader p { margin: 2px 0; color: #666; font-size: 13px; }
+  .receiptBody { padding: 16px 18px; }
+  .receiptTable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .receiptTable th { text-align: left; border-bottom: 1px solid #333; padding: 8px 0; }
+  .receiptTable td { padding: 10px 0; border-bottom: 1px dashed #ddd; vertical-align: top; }
+  .receiptTotal { border-top: 2px solid #333; margin-top: 12px; padding-top: 10px; }
+  .receiptFooter { text-align: center; padding: 16px; border-top: 2px dashed #333; margin-top: 14px; font-size: 13px; color: #555; }
+
+  .pagePad { padding-bottom: 100px; }
+  .permRow { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+  PARTE 2 - LOGIN
+  Não precisas mexer aqui
+============================================================ -->
+<div id="view-login" class="login">
+  <button style="margin:14px auto 0;background:#eef1f3;border-radius:20px;padding:7px 16px;color:#666">Help ?</button>
+  <div id="loginBrand" style="font-size:68px;font-weight:800;color:var(--verde);margin:60px 0 0">Florian</div>
+  <p style="color:#8a94a3">Entra na tua empresa</p>
+  <div style="background:#f2f4f5;padding:14px;border-radius:12px;text-align:left">
+    <b>Empresa</b>
+    <select class="field" id="loginCompany"></select>
+    <b>Utilizador</b>
+    <select class="field" id="loginUser"></select>
+    <b>PIN</b>
+    <input class="field" id="loginPin" type="password" placeholder="••••">
+    <button class="teal" style="width:100%;padding:15px;border-radius:8px;font-weight:bold" onclick="doPinLogin()">Entrar →</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="teal" style="flex:1;padding:15px;border-radius:8px;font-weight:bold" onclick="show('createCompany')">+ Criar minha empresa</button>
+    <button class="white" style="flex:1;padding:15px;border-radius:8px;font-weight:bold" onclick="show('create')">Criar Conta</button>
+  </div>
+  <button class="loginBtn" onclick="loginSocial()">🇫 Facebook</button>
+  <button class="loginBtn" onclick="loginSocial()">🇬 Google</button>
+</div>
+
+<div id="view-createCompany" class="login hidden" style="text-align:left">
+  <button onclick="show('login')" style="background:none;font-size:22px">←</button>
+  <h2>Criar minha empresa</h2>
+  <input class="field" id="ccName" placeholder="Nome da empresa">
+  <input class="field" id="ccOwner" placeholder="Teu nome">
+  <input class="field" id="ccPhone" placeholder="Telefone">
+  <input class="field" id="ccPin" type="password" placeholder="PIN de Dono">
+  <button class="teal" style="width:100%;padding:15px;border-radius:8px;font-weight:bold" onclick="doCreateCompany()">Criar empresa →</button>
+</div>
+
+<div id="view-create" class="login hidden" style="text-align:left">
+  <button onclick="show('login')" style="background:none;font-size:22px">←</button>
+  <h2>Criar Conta</h2>
+  <input class="field" id="cName" placeholder="Nome completo">
+  <input class="field" id="cBiz" placeholder="Nome da loja">
+  <input class="field" id="cPhone" placeholder="Telefone">
+  <input class="field" id="cEmail" placeholder="E-mail">
+  <input class="field" id="cPass" type="password" placeholder="Palavra-passe">
+  <button class="teal" style="width:100%;padding:15px;border-radius:8px;font-weight:bold" onclick="doCreate()">Criar Conta →</button>
+</div>
+
+<!-- Escolher loja - depois do login -->
+<div id="storePicker" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;width:100%;max-width:380px;border-radius:16px;padding:20px">
+    <h2 style="margin:0">🏪 Em qual loja vais trabalhar hoje?</h2>
+    <p style="color:#666">Olá <b id="pickerUser">Floriano</b></p>
+    <div id="pickerStores"></div>
+    <button onclick="logout()" style="width:100%;padding:12px;border-radius:8px;background:#eee;margin-top:10px">← Trocar utilizador</button>
+  </div>
+</div>
+
+<!-- ============================================================
+  PARTE 3 - HOME - LOGO NO CENTRO, GRANDE
+============================================================ -->
+<div id="view-home" class="hidden">
+  <div class="top" style="justify-content:space-between">
+    <button onclick="openDrawer()" style="background:none;font-size:24px">☰</button>
+    <div style="flex:1;text-align:center">
+      <img id="homeLogoImg" class="homeLogo hidden" src="">
+      <div id="homeLogoEmpty" class="homeLogoEmpty">F</div>
+      <div style="font-size:12px;color:#888;margin-top:4px" id="homeCompanyName2">Florian Business & Services</div>
+    </div>
+    <button onclick="logout()" style="background:none;font-size:20px">🚪</button>
+  </div>
+
+  <div style="background:#fff;padding:10px 14px;border-bottom:1px solid #eee;text-align:center">
+    <b>🏪 <span id="homeStoreName">CASTRO</span></b> • <span id="homeCompanyName">Florian Business</span>
+    <button onclick="openStorePicker()" style="background:#eef1f3;padding:6px 10px;border-radius:6px;font-size:12px">Trocar loja</button>
+  </div>
+
+  <div class="homeHead">
+    <div class="today">TODAY</div>
+    <div class="amt" id="todayAmt">MT 0,00</div>
+    <div class="sub" id="todaySales">in 0 completed sales</div>
+    <div style="margin-top:12px;line-height:1.7">
+      <span style="color:var(--verde)">Yesterday:</span> <span id="yesterdayAmt">MT 0,00</span><br>
+      <span style="color:var(--verde)">This month:</span> <span id="monthAmt">MT 0,00</span>
+    </div>
+    <button class="logBtn" onclick="show('checkout')">Log a sale</button>
+  </div>
+
+  <div class="cardBox">
+    <h2 style="margin:0">Stock</h2>
+    <div class="stockTop" style="margin-top:14px">
+      <div class="l">
+        <b style="font-size:26px" id="stockCount">0</b><br>
+        <small><b>REGISTERED<br>PRODUCTS</b></small>
+      </div>
+      <div class="r">
+        <small>Amount in stock</small><br>
+        <b style="font-size:22px" id="stockValue">MT 0,00</b>
+        <button class="prodBtn adminOnly" onclick="newProduct()">+ Product</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:0 14px">
+    <b>Items in stock</b>
+    <div style="display:flex;gap:16px;margin-top:12px">
+      <div class="donut"></div>
+      <div class="legend">
+        <span class="dot" style="background:var(--verde)"></span>Available (<span id="availN">0</span>)<br>
+        <span class="dot" style="background:#ff8c1a"></span>Running low (<span id="lowN">0</span>)<br>
+        <span class="dot" style="background:#e74c3c"></span>Out of stock (<span id="outN">0</span>)
+      </div>
+    </div>
+  </div>
+
+  <div class="cardBox">
+    <h3>⚡ Acesso rápido</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button class="teal" style="padding:14px;border-radius:8px" onclick="show('customers')">👥 Customers</button>
+      <button class="teal" style="padding:14px;border-radius:8px" onclick="show('orders')">🛒 Orders (<span id="orderBadge">0</span>)</button>
+      <button class="teal" style="padding:14px;border-radius:8px" onclick="show('coupons')">🎟 Coupons</button>
+      <button class="teal" style="padding:14px;border-radius:8px" onclick="show('finance')">💰 Finance</button>
+      <button class="teal" style="padding:14px;border-radius:8px" onclick="show('analytics')">📊 Analytics</button>
+      <button class="teal" style="padding:14px;border-radius:8px" onclick="show('kai')">✦ Kai</button>
+    </div>
+  </div>
+  <div style="height:80px"></div>
+  <div class="bottom">
+    <button class="white" onclick="show('transactions')">Transactions</button>
+    <button class="teal" onclick="show('checkout')">Checkout ></button>
+  </div>
+</div>
+
+<!-- ============================================================
+  PARTE 4 - MENU LATERAL
+============================================================ -->
+<div id="drawer" class="drawer hidden">
+  <div class="head">
+    <b id="drawerCompany">Florian Business ></b><br>
+    <small id="drawerUser">Floriano Nhassengo</small>
+  </div>
+  <a href="#" onclick="go(event,'home')">🏠 Home</a>
+  <a href="#" onclick="go(event,'checkout')">✓ Checkout</a>
+  <a href="#" onclick="go(event,'orders')">🛒 Orders <span class="num" id="drawerOrder">0</span></a>
+  <a href="#" onclick="go(event,'items')" class="adminOnly">⊞ Products</a>
+  <a href="#" onclick="go(event,'kai')">✦ Kai</a>
+  <a href="#" onclick="go(event,'catalog')">🛒 Online Catalog</a>
+  <a href="#" onclick="go(event,'finance')" class="adminOnly">📁 Finance</a>
+  <a href="#" onclick="go(event,'coupons')" class="adminOnly">🎟 Coupons</a>
+  <a href="#" onclick="go(event,'customers')">👤 Customers</a>
+  <a href="#" onclick="go(event,'transactions')">💲 Transactions</a>
+  <a href="#" onclick="go(event,'analytics')" class="adminOnly">📊 Analytics</a>
+  <a href="#" onclick="go(event,'users')" class="adminOnly">👥 Users</a>
+  <a href="#" onclick="go(event,'settings')" class="adminOnly">⚙️ Settings</a>
+</div>
+<div id="overlay" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:40" onclick="closeDrawer()"></div>
+
+<!-- ============================================================
+  PARTE 5 - CUSTOMERS / ORDERS / COUPONS / FINANCE / ANALYTICS / KAI / CATALOG
+============================================================ -->
+<div id="view-customers" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>Customers</h1><button class="teal" style="padding:8px 12px;border-radius:8px" onclick="document.getElementById('custForm').classList.toggle('hidden')">+</button></div>
+  <div class="cardBox hidden" id="custForm">
+    <h3>+ Novo Cliente</h3>
+    <input class="field" id="custN" placeholder="Nome">
+    <input class="field" id="custP" placeholder="Telefone">
+    <input class="field" id="custDebt" type="number" placeholder="Dívida MT">
+    <button class="teal" style="width:100%;padding:13px;border-radius:8px" onclick="saveCustomer()">Guardar</button>
+  </div>
+  <div style="padding:0 14px"><b>Total em dívida: <span id="totalDebt" style="color:#d32f2f">MT 0,00</span></b></div>
+  <div id="custList"></div>
+  <div class="bottom"><button class="teal" onclick="show('home')">Home</button></div>
+</div>
+
+<div id="view-orders" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>Orders <span id="orderCount">0</span></h1></div>
+  <div class="cardBox">
+    <h3>+ Nova Encomenda</h3>
+    <input class="field" id="ordCust" placeholder="Cliente">
+    <input class="field" id="ordItem" placeholder="O que pediu?">
+    <input class="field" id="ordTotal" type="number" placeholder="Total MT">
+    <button class="teal" style="width:100%;padding:13px;border-radius:8px" onclick="saveOrder()">Guardar</button>
+  </div>
+  <div id="orderList"></div>
+  <div class="bottom"><button class="teal" onclick="show('home')">Home</button></div>
+</div>
+
+<div id="view-coupons" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>Coupons</h1></div>
+  <div class="cardBox">
+    <h3>+ Novo Cupão</h3>
+    <input class="field" id="coupCode" placeholder="Código">
+    <input class="field" id="coupVal" type="number" placeholder="Desconto %">
+    <button class="teal" style="width:100%;padding:13px;border-radius:8px" onclick="saveCoupon()">Criar</button>
+  </div>
+  <div id="coupList"></div>
+  <div class="bottom"><button class="teal" onclick="show('home')">Home</button></div>
+</div>
+
+<div id="view-finance" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>Finance</h1></div>
+  <div class="pagePad">
+    <div class="cardBox">
+      <h3>Hoje</h3>
+      <div style="font-size:34px;font-weight:800" id="finToday">MT 0,00</div>
+      <p>Esta semana: <b id="finWeek">MT 0,00</b><br>Este mês: <b id="finMonth">MT 0,00</b><br>Lucro: <b id="finProfit" style="color:var(--verde)">MT 0,00</b></p>
+    </div>
+    <div class="cardBox"><h3>Por método</h3><div id="finByPay"></div></div>
+    <div class="cardBox"><h3>Por loja</h3><div id="finByStore"></div></div>
+    <div class="cardBox"><h3>👥 Vendas por funcionário</h3><div id="finByUser"></div></div>
+  </div>
+  <div class="bottom"><button class="teal" onclick="show('home')">Home</button></div>
+</div>
+
+<div id="view-analytics" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>Analytics</h1></div>
+  <div class="cardBox"><h3>Vendas por dia</h3><div id="analyticsBars"></div></div>
+  <div class="cardBox"><h3>Produto mais vendido</h3><div id="topProduct">-</div></div>
+  <div class="cardBox"><h3>Stock baixo - real</h3><div id="lowStockList"></div></div>
+  <div class="bottom"><button class="teal" onclick="show('home')">Home</button></div>
+</div>
+
+<div id="view-kai" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>✦ Kai</h1></div>
+  <div class="chatBox" id="kaiChat"><div class="msg">Olá! Sou o Kai.</div></div>
+  <div style="display:flex;gap:8px;padding:10px">
+    <input class="field" id="kaiInput" placeholder="Pergunta ao Kai..." style="flex:1;margin:0">
+    <button class="teal" style="padding:14px 18px;border-radius:10px" onclick="askKai()">Enviar</button>
+  </div>
+</div>
+
+<div id="view-catalog" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>Online Catalog</h1></div>
+  <div class="cardBox" style="text-align:center">
+    <div style="font-size:48px">🛒</div>
+    <h2 id="catalogName">Florian Business</h2>
+    <p id="catalogContact">Marracuene</p>
+    <button class="teal" style="width:100%;padding:13px;border-radius:8px" onclick="alert('Link copiado!')">📋 Copiar link</button>
+  </div>
+  <div id="catalogList"></div>
+  <div class="bottom"><button class="teal" onclick="show('home')">Home</button></div>
+</div>
+
+<!-- ============================================================
+  PARTE 6 - NOVO PRODUTO - BOTÃO CREATE NO FIM, NÃO TAPA SCANEAR
+============================================================ -->
+<div id="view-newproduct" class="hidden">
+  <div class="npTop">
+    <button onclick="show('home')" style="background:none;font-size:26px">‹</button>
+    <h1 id="npTitle">New product</h1>
+    <button class="aiBtn" onclick="aiDesc()">✦ Create with AI</button>
+  </div>
+  <div class="tabs">
+    <button class="sel" id="tabP" onclick="switchNP('product')">PRODUCT</button>
+    <button id="tabS" onclick="switchNP('stock')">STOCK</button>
+    <button id="tabC" onclick="switchNP('cost')">CUSTO</button>
+  </div>
+
+  <!-- Aba Produto -->
+  <div id="np-product">
+    <div class="preview">
+      <div class="bigName" id="prevName">Name</div>
+      <div class="bot">
+        <b id="prevProd">Product name</b><br>
+        <span id="prevPrice">MT 0,00</span><br>
+        <small id="prevCostLabel"></small>
+      </div>
+      <img id="prevImg" src="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;display:none">
+      <button onclick="document.getElementById('photoInput').click()" style="position:absolute;left:12px;bottom:40px;background:#fff;color:#333;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;z-index:2">📷 Add photo</button>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="onPhotoPick(event)">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="onPhotoPick(event)">
+
+    <div style="display:flex;gap:8px;padding:0 16px">
+      <button onclick="document.getElementById('photoInput').click()" style="flex:1;padding:12px;border-radius:8px;background:#eef1f3;font-weight:bold">🖼️ Galeria</button>
+      <button onclick="document.getElementById('cameraInput').click()" style="flex:1;padding:12px;border-radius:8px;background:#37475a;color:#fff;font-weight:bold">📸 Tirar foto</button>
+      <button onclick="removePhoto()" style="padding:12px;border-radius:8px;background:#ffe1e1;color:#a00;font-weight:bold">🗑️</button>
+    </div>
+
+    <div style="padding:6px 16px">
+      <input class="field2" id="npName" placeholder="Product name" oninput="syncPrev()">
+      <input class="field2" id="npPrice" type="number" placeholder="Price" oninput="syncPrev();calcMargin()">
+    </div>
+    <div style="background:#f1f2f3;height:10px"></div>
+
+    <div style="padding:6px 16px">
+      <div class="rowLine"><b>Details</b><span>^</span></div>
+      <div class="rowLine">
+        <input id="npReduced" type="number" placeholder="Reduced price" style="border:0;outline:none;flex:1;font-size:16px" oninput="syncPrev()">
+      </div>
+      <div class="rowLine" onclick="pickCategory()">
+        <span style="color:#999">Category</span>
+        <span><b id="npCatLabel">Cell Shop</b> ></span>
+      </div>
+      <div class="rowLine">
+        <span style="color:#999">Description</span>
+        <span><span class="aiSmall">CREATE WITH AI</span> ></span>
+      </div>
+      <div class="rowLine" onclick="startScan()">
+        <span style="color:#999">Code</span>
+        <span>
+          <b id="npCodeLabel" style="color:#333;font-size:14px">Sem código</b>
+          📷 <span style="color:var(--verde);font-weight:bold">Scanear</span>
+        </span>
+      </div>
+      <input type="hidden" id="npCode">
+      <input type="hidden" id="npCat" value="Cell Shop">
+      <input class="field2" id="npDesc" placeholder="Descrição (opcional)">
+      <button onclick="startScan()" style="width:100%;padding:13px;border-radius:8px;background:#37475a;color:#fff;font-weight:bold;margin-top:10px">📷 Scanear código de barras</button>
+      <div style="display:flex;gap:8px;margin-top:8px;margin-bottom:20px">
+        <input class="field2" id="npCodeManual" placeholder="Ou escreve código manual" style="flex:1;min-width:0">
+        <button onclick="setManualCode()" style="padding:10px 14px;border-radius:8px;background:#eef1f3;font-weight:bold;flex-shrink:0">Usar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aba Stock -->
+  <div id="np-stock" class="hidden">
+    <div style="background:#fff;padding:16px">
+      <div class="rowLine" style="border:0">
+        <b>Manage stock</b>
+        <div class="toggle on" id="stockToggle" onclick="toggleStock()"></div>
+      </div>
+    </div>
+    <div class="onhand">
+      <div class="lbl">On hand</div>
+      <div class="num" id="onHandNum">0</div>
+      <button class="teal" style="padding:10px 16px;border-radius:8px" onclick="editOnHand()">✏️ Editar On hand</button>
+      <div style="margin-top:14px">
+        <button onclick="addStock(-1)" style="padding:10px 16px;border-radius:8px;background:#eee">-1</button>
+        <button onclick="addStock(1)" style="padding:10px 16px;border-radius:8px;background:var(--verde);color:#fff">+1</button>
+        <button onclick="addStock(10)" style="padding:10px 16px;border-radius:8px;background:var(--verde);color:#fff">+10</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aba Custo -->
+  <div id="np-cost" class="hidden">
+    <div style="padding:16px;background:#fff">
+      <h3 style="margin:0">💰 Custo & Preços</h3>
+      <p style="font-size:13px;color:#666">Só Admin vê custo.</p>
+      <label style="font-size:13px;color:#999">Custo</label>
+      <input class="field2" id="npCost" type="number" placeholder="Custo - ex: 60" oninput="calcMargin()">
+      <label style="font-size:13px;color:#999">Preço venda</label>
+      <input class="field2" id="npPrice2" type="number" placeholder="Preço venda" oninput="syncPriceFromCost();calcMargin()">
+      <label style="font-size:13px;color:#999">Preço atacado</label>
+      <input class="field2" id="npWholesale" type="number" placeholder="Atacado - ex: 85" oninput="calcMargin()">
+      <label style="font-size:13px;color:#999">Qtd mínima atacado</label>
+      <input class="field2" id="npWholesaleMin" type="number" value="10">
+      <label style="font-size:13px;color:#999">Fornecedor</label>
+      <input class="field2" id="npSupplier" placeholder="Ex: Oarmio">
+      <div style="background:#eafffa;padding:14px;border-radius:10px;margin-top:14px">
+        <div style="display:flex;justify-content:space-between"><span>Lucro:</span><b id="profitLabel" style="color:var(--verde)">MT 0,00</b></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Margem:</span><b id="marginLabel">0%</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomBtn">
+    <button id="npBtn" onclick="saveProduct()">Create product</button>
+    <button id="npDeleteBtn" class="hidden" onclick="deleteProduct()" style="width:100%;padding:14px;border-radius:8px;background:#fff;color:#d32f2f;border:1.5px solid #ffcccc;font-weight:bold;margin-top:8px">🗑 Delete product</button>
+  </div>
+</div>
+
+<!-- Scanner -->
+<div id="scanBox" class="hidden" style="position:fixed;inset:0;background:#000;z-index:100;color:#fff;text-align:center;padding:20px">
+  <h2>📷 Scanear código</h2>
+  <p>Aponta para o código de barras</p>
+  <div id="reader" style="width:100%;max-width:400px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden"></div>
+  <div id="scanResult" style="margin:14px 0;font-weight:bold;color:var(--verde)"></div>
+  <button onclick="stopScan()" style="padding:14px 20px;border-radius:8px;background:#fff;color:#000;font-weight:bold">✕ Fechar</button>
+  <br><br>
+  <input id="scanManual" placeholder="Ou escreve código manual" style="width:100%;max-width:400px;padding:13px;border-radius:8px;border:0">
+  <br><br>
+  <button onclick="onManualScan()" style="padding:12px 16px;border-radius:8px;background:var(--verde);color:#fff">Usar código manual</button>
+</div>
+
+<!-- ============================================================
+  PARTE 7 - CHECKOUT ESTILO KYTE
+============================================================ -->
+<div id="view-checkout" class="hidden">
+  <div class="kyteTop">
+    <button onclick="openDrawer()" style="background:none;font-size:24px">☰</button>
+    <h1>Checkout</h1>
+    <button class="kyteAddBtn" onclick="guardAdmin(newProduct)">+👤</button>
+  </div>
+  <div class="kyteSearchBar">
+    <button class="kyteIconBtn" onclick="document.getElementById('q').focus()">🔍</button>
+    <input id="q" placeholder="Search..." oninput="render()">
+    <button class="kyteIconBtn" onclick="startCheckoutScan()">📷</button>
+    <button class="kyteIconBtn" onclick="openQuickSale()" style="background:var(--verde);color:#fff;border-radius:8px;width:36px;height:36px">⚡</button>
+    <button class="kyteIconBtn" onclick="show('items')">☰</button>
+    <span class="kyteQty">1X</span>
+  </div>
+  <div class="kyteCats" id="catTabs">
+    <button class="sel" onclick="setCat('ALL',this)">ALL</button>
+    <button onclick="setCat('HIGHLIGHTS',this)">HIGHLIGHTS</button>
+    <button onclick="setCat('Cell Shop',this)">CELL SHOP</button>
+    <button onclick="setCat('Electroferragem',this)">ELECTROFERRAGEM</button>
+  </div>
+  <div class="kyteGrid" id="grid"></div>
+  <div class="kyteBottom"><button id="cartBtn" onclick="show('cart')">No item</button></div>
+</div>
+
+<!-- Venda Rápida -->
+<div id="quickSaleBox" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:flex-end">
+  <div style="background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px">
+    <div style="display:flex;justify-content:space-between">
+      <h2 style="margin:0">⚡ Venda Rápida</h2>
+      <button onclick="closeQuickSale()" style="background:#eee;padding:8px 12px;border-radius:50%">✕</button>
+    </div>
+    <p style="color:#666;font-size:13px">Vende produto que NÃO está no inventário.</p>
+    <input class="field" id="qsName" placeholder="Nome - ex: Cabo HDMI">
+    <input class="field" id="qsPrice" type="number" placeholder="Preço - ex: 250">
+    <input class="field" id="qsQty" type="number" value="1">
+    <div style="background:#eafffa;padding:12px;border-radius:10px;text-align:center"><b>Total: <span id="qsTotal">MT 0,00</span></b></div>
+    <button class="teal" style="width:100%;padding:15px;border-radius:8px;font-weight:bold;margin-top:10px" onclick="addQuickSale()">⚡ Adicionar ao Carrinho →</button>
+  </div>
+</div>
+
+<!-- ============================================================
+  PARTE 8 - CART / PAYMENT / DONE
+============================================================ -->
+<div id="view-cart" class="hidden">
+  <div class="top"><button onclick="show('checkout')">←</button><h1>Cart</h1></div>
+  <div id="cartList" style="padding:0 14px"></div>
+  <div style="padding:0 14px">
+    <input class="field" id="custName" placeholder="👤 Cliente (opcional)">
+    <input class="field" id="coupInput" placeholder="🎟 Cupão">
+    <button class="teal" style="padding:10px 14px;border-radius:8px" onclick="applyCoupon()">Aplicar cupão</button>
+    <p id="coupMsg" style="font-size:13px;color:var(--verde)"></p>
+    <input class="field" id="discountInput" type="number" placeholder="Desconto MT" oninput="renderCart()">
+  </div>
+  <div style="text-align:right;padding:14px">
+    <h2 id="cartTotal">TOTAL: MT 0,00</h2>
+    <p id="cartInfo" style="font-size:13px;color:#666"></p>
+  </div>
+  <div class="bottom">
+    <button class="white" onclick="show('checkout')">Voltar</button>
+    <button class="teal" id="cartBtn2" onclick="show('payment')">Next ></button>
+  </div>
+</div>
+
+<div id="view-payment" class="hidden">
+  <div class="top"><button onclick="show('cart')">←</button><h1>Payment</h1></div>
+  <div style="font-size:48px;text-align:center;margin:20px 0">MT <span id="payTotal">0,00</span></div>
+  <div style="text-align:center">
+    <button style="padding:10px;border:1px solid #ccc;background:#fff;border-radius:8px" onclick="payLater()">Pay Later / Fiado</button>
+  </div>
+  <div id="payGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#eee;margin-top:16px"></div>
+  <div class="bottom"><button class="teal" onclick="finish()">Next ></button></div>
+</div>
+
+<div id="view-done" class="hidden">
+  <div class="top"><button onclick="show('home')">☰</button><h1>Done</h1></div>
+  <div style="text-align:center;padding:40px 14px">
+    <div style="font-size:100px;color:var(--verde)">✓</div>
+    <h2>Done</h2>
+    <div style="font-size:42px" id="doneTotal">MT 0,00</div><br>
+    <button class="field" onclick="show('receipt')">🧾 Ver Recibo</button>
+    <button class="teal" style="width:100%;padding:15px;border-radius:8px" onclick="show('checkout')">Start a new sale</button>
+  </div>
+</div>
+
+<!-- ============================================================
+  PARTE 9 - RECIBO LIMPO - SEM BOTÕES DENTRO
+============================================================ -->
+<div id="view-receipt" class="hidden">
+  <div class="top"><button onclick="show('done')">✕</button><h1>Recibo</h1><span style="font-size:12px;color:#999">Original</span></div>
+  <div class="receiptFull">
+    <div class="receiptHeader">
+      <img id="receiptLogoImg" src="" style="display:none">
+      <div id="receiptLogoEmpty" style="font-size:60px;font-weight:800;color:var(--verde)">F</div>
+      <h2 id="receiptCompany">Florian Business & Services</h2>
+      <p id="receiptAddr">Av. De Moçambique, EN1 Marracuene</p>
+      <p id="receiptPhone">Tel: +258 85 171 8069</p>
+      <p id="receiptStore">Loja: CASTRO - CellShop</p>
+    </div>
+    <div class="receiptBody">
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span>Recibo Nº: <b id="rNumber">00041</b></span><span id="rDate">12/12/2026</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px">
+        <span>Vendedor: <b id="rSeller">Floriano</b></span><span>Cliente: <b id="rCustomer">-</b></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px">
+        <span>Pagamento: <b id="rPay">M-Pesa</b></span><span>Loja: <b id="rStore2">CASTRO</b></span>
+      </div>
+      <hr>
+      <table class="receiptTable">
+        <tr><th>Qtd</th><th>Produto</th><th style="text-align:right">Preço</th><th style="text-align:right">Total</th></tr>
+        <tbody id="rItems"></tbody>
+      </table>
+      <div class="receiptTotal">
+        <div style="display:flex;justify-content:space-between"><span>Subtotal:</span><span id="rSubtotal">MT 0,00</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Desconto:</span><span id="rDiscount">MT 0,00</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:20px;font-weight:800"><span>TOTAL:</span><span id="rTotal">MT 0,00</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Valor pago:</span><span id="rPaid">MT 0,00</span></div>
+      </div>
+      <div class="receiptFooter">
+        <div style="font-size:28px;letter-spacing:4px">▦▦▦▦▦▦▦▦</div>
+        <p><b>Obrigado pela sua compra!</b><br>Volte sempre à <span id="receiptThanks">Florian Business & Services</span></p>
+        <p style="font-size:11px;color:#999">Recibo gerado pela Florian POS</p>
+      </div>
+    </div>
+  </div>
+  <div class="bottom">
+    <button style="background:#37475a;color:#fff" onclick="window.print()">PDF</button>
+    <button style="background:#37475a;color:#fff" onclick="window.print()">Print</button>
+    <button style="background:#37475a;color:#fff" onclick="shareReceipt()">Share</button>
+  </div>
+</div>
+
+<!-- ============================================================
+  PARTE 10 - TRANSACTIONS / PRODUCTS / USERS / SETTINGS / STORES
+============================================================ -->
+<div id="view-transactions" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>Transactions</h1></div>
+  <div id="transList" style="padding:0 14px"></div>
+  <div style="background:#37475a;color:#fff;padding:14px"><b>Last 30 days</b><br><span id="last30">MT 0,00 from 0 sales</span></div>
+  <div class="bottom"><button class="teal" onclick="show('home')">Home</button></div>
+</div>
+
+<div id="transOptions" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:flex-end">
+  <div style="background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px">
+    <h2 style="margin:0">🧾 Transação <span id="transOptId"></span></h2>
+    <p id="transOptInfo" style="color:#666"></p>
+    <button class="teal" style="width:100%;padding:14px;border-radius:8px;margin:6px 0" onclick="viewTransReceipt()">🧾 Ver Recibo</button>
+    <button style="width:100%;padding:14px;border-radius:8px;background:#25D366;color:#fff;margin:6px 0" onclick="shareReceipt()">📤 Partilhar Recibo</button>
+    <button style="width:100%;padding:14px;border-radius:8px;background:#37475a;color:#fff;margin:6px 0" onclick="window.print()">🖨️ Imprimir</button>
+    <button style="width:100%;padding:14px;border-radius:8px;background:#ffe1e1;color:#a00;margin:6px 0" onclick="cancelTransaction()">❌ Cancelar Transação</button>
+    <button style="width:100%;padding:14px;border-radius:8px;background:#eee;margin:6px 0" onclick="closeTransOptions()">Fechar</button>
+  </div>
+</div>
+
+<div id="view-items" class="hidden">
+  <div class="top"><button onclick="openDrawer()">☰</button><h1>Products</h1><button class="teal adminOnly" style="padding:8px 14px;border-radius:8px" onclick="newProduct()">+ Product</button></div>
+  <div style="padding:10px 14px;display:flex;gap:8px">
+    <input id="q2" placeholder="Pesquisar..." style="flex:1;border:0;background:#fff;padding:12px;border-radius:10px" oninput="renderItems()">
+    <button onclick="startScan('products')" style="background:#37475a;color:#fff;padding:12px 16px;border-radius:10px;font-size:18px">📷</button>
+    <button onclick="startScan('products')" style="background:#fff;border:1px solid #ddd;padding:12px 14px;border-radius:10px">QR</button>
+  </div>
+  <div id="itemsList"></div>
+  <div class="bottom"><button class="white" onclick="show('home')">Home</button><button class="teal" onclick="show('checkout')">Checkout ></button></div>
+</div>
+
+<div id="view-users" class="hidden">
+  <div class="top"><button onclick="show('home')">←</button><h1>Users & Permissões</h1><button class="teal" style="padding:8px 12px;border-radius:8px" onclick="addUser()">+</button></div>
+  <div id="userList"></div>
+  <div class="bottom"><button class="teal" onclick="show('home')">Voltar</button></div>
+</div>
+
+<div id="permBox" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:flex-end">
+  <div style="background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px;max-height:85vh;overflow:auto">
+    <h2 style="margin:0">🔑 Permissões - <span id="permUserName"></span></h2>
+    <p style="color:#666;font-size:13px">Marca o que esta pessoa pode fazer.</p>
+    <div id="permList"></div>
+    <button class="teal" style="width:100%;padding:14px;border-radius:8px;margin-top:10px" onclick="savePerms()">Guardar Permissões</button>
+    <button style="width:100%;padding:12px;border-radius:8px;background:#eee;margin-top:8px" onclick="closePerms()">Fechar</button>
+  </div>
+</div>
+
+<div id="view-settings" class="hidden">
+  <div class="top"><button onclick="show('home')">←</button><h1>Settings</h1></div>
+  <div style="padding:14px">
+    <h3>Empresa</h3>
+    <input class="field" id="setCompany" value="Florian Business & Services">
+    <input class="field" id="setAddr" value="Av. De Moçambique, EN1 Marracuene">
+    <input class="field" id="setPhone" value="+258-85-171-8069">
+    <div style="background:#fff;padding:14px;border-radius:12px;margin:10px 0;text-align:center">
+      <img id="setLogoImg" src="" style="width:90px;height:90px;object-fit:contain;display:none;border-radius:10px">
+      <div id="setLogoEmpty" style="font-size:50px;color:var(--verde);font-weight:800">F</div>
+      <br>
+      <button class="teal" style="padding:10px 16px;border-radius:8px;margin-top:8px" onclick="document.getElementById('logoInput').click()">📷 Mudar Logo da Empresa</button>
+      <input type="file" id="logoInput" accept="image/*" class="hidden" onchange="onLogoPick(event)">
+      <p style="font-size:12px;color:#999">Aparece no Home e no Recibo</p>
+    </div>
+    <button class="teal" style="width:100%;padding:13px;border-radius:8px" onclick="saveSettings()">Guardar Dados</button>
+    <br><br>
+    <button class="teal" style="width:100%;padding:13px;border-radius:8px" onclick="show('stores')">🏪 Gerir Lojas</button>
+    <br><br>
+    <button class="teal" style="width:100%;padding:13px;border-radius:8px" onclick="show('users')">👥 Gerir Utilizadores & Permissões</button>
+    <br><br>
+    <button class="white" style="width:100%;padding:13px;border-radius:8px" onclick="logout()">🚪 Sair</button>
+    <br><br>
+    <button style="width:100%;padding:12px;border-radius:8px;background:#ffe1e1;color:#a00" onclick="if(confirm('Limpar stock fantasma?')){products=products.filter(p=>!p.isQuick);saveAll();renderHome();alert('Limpo!')}">🧹 Limpar stock fantasma</button>
+  </div>
+</div>
+
+<div id="view-stores" class="hidden">
+  <div class="top"><button onclick="show('home')">←</button><h1>Lojas</h1></div>
+  <div style="padding:14px">
+    <input class="field" id="sName" placeholder="Nome da loja">
+    <input class="field" id="sAddr" placeholder="Endereço">
+    <button class="teal" style="width:100%;padding:14px;border-radius:8px" onclick="saveStore()">Guardar Loja</button>
+  </div>
+  <div id="storeList"></div>
+</div>
+
+<!-- ============================================================
+  PARTE 11 - CÓDIGO - NÃO PRECISAS MEXER
+  Só mexe na PARTE 0 lá em cima
+============================================================ -->
+<script>
+  // Usa o CONFIG do topo para criar os dados iniciais
+  let companies = JSON.parse(localStorage.getItem("F_MULTI_companies") || "null") || [{ id: "florian", name: CONFIG_EMPRESA.nome, addr: CONFIG_EMPRESA.morada, phone: CONFIG_EMPRESA.telefone, code: "FLORIAN" }];
+  let currentCompanyId = localStorage.getItem("F_MULTI_current") || "florian";
+  function companyKey(k) { return "F_" + currentCompanyId + "_" + k; }
+
+  function loadCompanyData() {
+    let d = JSON.parse(localStorage.getItem(companyKey("data")) || "null");
+    if (!d) {
+      d = {
+        stores: CONFIG_LOJAS_INICIAIS.map(s => ({ id: s.id, name: s.nome, address: s.morada, phone: "" })),
+        users: CONFIG_UTILIZADORES_INICIAIS.map((u, i) => ({
+          id: "u" + (i + 1), name: u.nome, pin: u.pin, role: u.cargo, storeId: u.loja, canEdit: u.cargo === "admin",
+          perms: u.cargo === "admin"
+            ? { sell: true, editProduct: true, viewCost: true, viewFinance: true, viewStock: true, manageStores: true, manageUsers: true, viewCustomers: true, discount: true }
+            : { sell: true, editProduct: false, viewCost: false, viewFinance: false, viewStock: false, manageStores: false, manageUsers: false, viewCustomers: true, discount: false }
+        })),
+        products: CONFIG_PRODUTOS_INICIAIS.map(p => ({
+          name: p.nome, price: p.preco, old: 0, cat: p.categoria, desc: "", storeId: p.loja,
+          stock: p.stock, min: 2, cost: p.custo, wholesale: p.atacado, wholesaleMin: p.qtdAtacado,
+          supplier: "", code: "", img: "https://images.unsplash.com/photo-1588508065123-287b28e013da?w=200"
+        })),
+        customers: [{ name: "Maria Castro", phone: "84 000 0000", debt: 0 }],
+        orders: [], coupons: [{ code: "FLORIAN10", val: 10 }], sales: [], logo: ""
+      };
+      localStorage.setItem(companyKey("data"), JSON.stringify(d));
+    }
+    return d;
+  }
+
+  let DATA = loadCompanyData();
+  let stores = DATA.stores;
+  let users = DATA.users;
+  let products = DATA.products.filter(p => !p.isQuick);
+  let customers = DATA.customers;
+  let orders = DATA.orders;
+  let coupons = DATA.coupons;
+  let sales = DATA.sales;
+
+  let cart = [];
+  let currentStoreId = stores[0].id;
+  let currentUser = null;
+  let payMethod = "Cash";
+  let editingIndex = -1;
+  let stockOn = true;
+  let onHand = 0;
+  let minimum = 0;
+  let appliedCoupon = null;
+  let tempPhoto = "";
+  let scanMode = "product";
+  let html5Qr = null;
+  let currentCat = "ALL";
+  let companyLogo = DATA.logo || "";
+  let permEditingIndex = -1;
+  let selectedTransIndex = -1;
+  let lastSale = null;
+
+  function saveAll() {
+    DATA = { stores, users, products, customers, orders, coupons, sales, logo: companyLogo };
+    localStorage.setItem(companyKey("data"), JSON.stringify(DATA));
+    localStorage.setItem("F_MULTI_companies", JSON.stringify(companies));
+    localStorage.setItem("F_MULTI_current", currentCompanyId);
+  }
+  function fmt(v) { return "MT " + Number(v).toLocaleString("pt-MZ", { minimumFractionDigits: 2 }); }
+  function hasPerm(k) { if (!currentUser) return false; if (currentUser.role === "admin") return true; return !!(currentUser.perms && currentUser.perms[k]); }
+  function isAdmin() { return currentUser && currentUser.role === "admin"; }
+  function guardAdmin(fn) { if (!isAdmin()) return alert("⛔ Só Admin."); return fn(); }
+  function applyPermissions() {
+    let a = isAdmin();
+    document.querySelectorAll(".adminOnly").forEach(e => { e.style.display = a ? "" : "none"; });
+  }
+
+  // Mostrar telas
+  function show(id) {
+    let all = ["login","create","createCompany","home","newproduct","checkout","cart","payment","done","receipt","transactions","items","users","settings","stores","customers","orders","coupons","finance","analytics","kai","catalog"];
+    all.forEach(x => {
+      let e = document.getElementById("view-" + x);
+      if (e) e.classList.toggle("hidden", x !== id);
+    });
+    closeDrawer();
+    if (id === "checkout") render();
+    if (id === "cart") renderCart();
+    if (id === "payment") renderPay();
+    if (id === "transactions") renderTrans();
+    if (id === "items") renderItems();
+    if (id === "users") renderUsers();
+    if (id === "stores") renderStores();
+    if (id === "home") renderHome();
+    if (id === "customers") renderCustomers();
+    if (id === "orders") renderOrders();
+    if (id === "coupons") renderCoupons();
+    if (id === "finance") renderFinance();
+    if (id === "analytics") renderAnalytics();
+    if (id === "catalog") renderCatalog();
+    applyPermissions();
+    window.scrollTo(0, 0);
+  }
+  function openDrawer() {
+    document.getElementById("drawer").classList.remove("hidden");
+    document.getElementById("overlay").classList.remove("hidden");
+  }
+  function closeDrawer() {
+    let d = document.getElementById("drawer"); if (d) d.classList.add("hidden");
+    let o = document.getElementById("overlay"); if (o) o.classList.add("hidden");
+  }
+  function go(e, id) {
+    e.preventDefault();
+    if (["items","finance","analytics","users","settings","coupons"].includes(id) && !isAdmin()) return alert("⛔ Só Admin.");
+    show(id);
+  }
+
+  // Login
+  function fillLogin() {
+    let lc = document.getElementById("loginCompany");
+    lc.innerHTML = companies.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+    lc.value = currentCompanyId;
+    let cu = (JSON.parse(localStorage.getItem("F_" + lc.value + "_data") || "null")?.users) || users;
+    let lu = document.getElementById("loginUser");
+    lu.innerHTML = cu.map(u => `<option value="${u.id}">${u.name}</option>`).join("");
+    document.getElementById("loginBrand").textContent = companies.find(c => c.id === lc.value)?.name.split(" ")[0] || "Florian";
+  }
+  document.addEventListener("change", e => {
+    if (e.target.id === "loginCompany") {
+      currentCompanyId = e.target.value;
+      DATA = loadCompanyData();
+      stores = DATA.stores; users = DATA.users; products = DATA.products.filter(p => !p.isQuick);
+      customers = DATA.customers; orders = DATA.orders; coupons = DATA.coupons; sales = DATA.sales;
+      companyLogo = DATA.logo || "";
+      fillLogin(); applyLogo();
+    }
+  });
+  function doCreateCompany() {
+    let n = document.getElementById("ccName").value.trim();
+    let o = document.getElementById("ccOwner").value.trim();
+    let pin = document.getElementById("ccPin").value.trim();
+    if (!n || !o || !pin) return alert("Preenche empresa, nome e PIN");
+    let id = "emp" + Date.now();
+    companies.push({ id, name: n, addr: "", phone: document.getElementById("ccPhone").value, code: n.toUpperCase().replace(/\s/g, "").slice(0, 8) });
+    localStorage.setItem("F_MULTI_companies", JSON.stringify(companies));
+    currentCompanyId = id;
+    localStorage.setItem("F_MULTI_current", id);
+    DATA = loadCompanyData();
+    DATA.users = [{ id: "u1", name: o, pin: pin, role: "admin", storeId: "all", canEdit: true, perms: { sell: true, editProduct: true, viewCost: true, viewFinance: true, viewStock: true, manageStores: true, manageUsers: true, viewCustomers: true, discount: true } }];
+    DATA.stores = [{ id: "loja1", name: "Loja Principal", address: "", phone: "" }];
+    DATA.products = []; DATA.customers = []; DATA.orders = []; DATA.sales = [];
+    stores = DATA.stores; users = DATA.users; products = DATA.products; customers = DATA.customers; orders = DATA.orders; coupons = DATA.coupons; sales = DATA.sales;
+    saveAll();
+    alert("✅ Empresa " + n + " criada! Começa do zero.");
+    fillLogin(); show("login");
+  }
+  function doPinLogin() {
+    let compId = document.getElementById("loginCompany").value;
+    if (compId !== currentCompanyId) {
+      currentCompanyId = compId;
+      DATA = loadCompanyData();
+      stores = DATA.stores; users = DATA.users; products = DATA.products.filter(p => !p.isQuick);
+      customers = DATA.customers; orders = DATA.orders; coupons = DATA.coupons; sales = DATA.sales;
+      companyLogo = DATA.logo || "";
+    }
+    let u = users.find(x => x.id === document.getElementById("loginUser").value);
+    if (!u) return alert("Escolhe utilizador");
+    if (u.pin !== document.getElementById("loginPin").value) return alert("PIN incorreto!");
+    currentUser = u;
+    document.getElementById("drawerUser").textContent = u.name;
+    document.getElementById("pickerUser").textContent = u.name;
+    applyPermissions();
+    openStorePicker();
+  }
+  function openStorePicker() {
+    let pk = document.getElementById("storePicker");
+    pk.classList.remove("hidden");
+    pk.style.display = "flex";
+    document.getElementById("pickerStores").innerHTML = stores.map(s =>
+      `<button class="teal" style="width:100%;padding:15px;border-radius:8px;font-weight:bold;margin:6px 0" onclick="chooseStore('${s.id}')">${s.name}</button>`
+    ).join("");
+  }
+  function chooseStore(id) {
+    if (currentUser.storeId !== "all" && currentUser.storeId !== id) return alert("Sem acesso.");
+    currentStoreId = id;
+    document.getElementById("storePicker").classList.add("hidden");
+    document.getElementById("storePicker").style.display = "none";
+    document.getElementById("homeStoreName").textContent = stores.find(s => s.id === id).name;
+    document.getElementById("homeCompanyName").textContent = companies.find(c => c.id === currentCompanyId)?.name || "";
+    document.getElementById("homeCompanyName2").textContent = companies.find(c => c.id === currentCompanyId)?.name || "";
+    show("home");
+  }
+  function loginSocial() {
+    let n = prompt("Nome:", "Floriano Nhassengo");
+    if (!n) return;
+    currentUser = { name: n, role: "admin", storeId: "all", canEdit: true, perms: { sell: true, editProduct: true, viewCost: true, viewFinance: true, viewStock: true, manageStores: true, manageUsers: true, viewCustomers: true, discount: true } };
+    openStorePicker();
+  }
+  function doCreate() {
+    let n = document.getElementById("cName").value;
+    if (!n) return alert("Nome");
+    currentUser = { name: n, role: "admin", storeId: "all", canEdit: true, perms: { sell: true, editProduct: true, viewCost: true, viewFinance: true, viewStock: true, manageStores: true, manageUsers: true, viewCustomers: true, discount: true } };
+    openStorePicker();
+  }
+  function logout() { currentUser = null; show("login"); fillLogin(); }
+
+  // Home - tudo real, sem fantasmas
+  function renderHome() {
+    let today = new Date().toDateString();
+    let t = sales.filter(s => new Date(s.date).toDateString() === today && s.storeId === currentStoreId);
+    let tot = t.reduce((a, s) => a + s.total, 0);
+    document.getElementById("todayAmt").textContent = fmt(tot);
+    document.getElementById("todaySales").textContent = `in ${t.length} completed sales`;
+    let yest = new Date(); yest.setDate(yest.getDate() - 1);
+    let y = sales.filter(s => new Date(s.date).toDateString() === yest.toDateString());
+    document.getElementById("yesterdayAmt").textContent = fmt(y.reduce((a, s) => a + s.total, 0));
+    document.getElementById("monthAmt").textContent = fmt(sales.filter(s => new Date(s.date).getMonth() === new Date().getMonth()).reduce((a, s) => a + s.total, 0));
+    // Stock real - ignora Venda Rápida
+    let prods = products.filter(p => p.storeId === currentStoreId && !p.isQuick && p.stock < 900);
+    document.getElementById("stockCount").textContent = prods.length;
+    document.getElementById("stockValue").textContent = fmt(prods.reduce((a, p) => a + p.price * p.stock, 0));
+    let low = prods.filter(p => p.stock <= 3 && p.stock > 0).length;
+    let out = prods.filter(p => p.stock === 0).length;
+    document.getElementById("availN").textContent = prods.length - low - out;
+    document.getElementById("lowN").textContent = low;
+    document.getElementById("outN").textContent = out;
+    document.getElementById("orderBadge").textContent = orders.filter(o => o.status !== "Entregue").length;
+    document.getElementById("drawerOrder").textContent = orders.filter(o => o.status !== "Entregue").length;
+    document.getElementById("drawerCompany").textContent = (companies.find(c => c.id === currentCompanyId)?.name || "") + " >";
+    document.getElementById("homeStoreName").textContent = stores.find(s => s.id === currentStoreId)?.name || "";
+    document.getElementById("homeCompanyName").textContent = companies.find(c => c.id === currentCompanyId)?.name || "";
+    document.getElementById("homeCompanyName2").textContent = companies.find(c => c.id === currentCompanyId)?.name || "";
+  }
+
+  // Clientes
+  function saveCustomer() {
+    let n = document.getElementById("custN").value.trim();
+    if (!n) return alert("Nome");
+    customers.push({ name: n, phone: document.getElementById("custP").value, debt: Number(document.getElementById("custDebt").value || 0) });
+    saveAll(); renderCustomers();
+  }
+  function renderCustomers() {
+    document.getElementById("totalDebt").textContent = fmt(customers.reduce((a, c) => a + c.debt, 0));
+    document.getElementById("custList").innerHTML = customers.map((c, i) => `
+      <div class="userCard">
+        <div class="avatar">${c.name.split(" ").map(w => w[0]).slice(0, 2).join("")}</div>
+        <div style="flex:1"><b>${c.name}</b><br><small>${c.phone || ""} • Dívida: <b>${fmt(c.debt)}</b></small></div>
+        <button style="padding:8px;background:#ffc400;border-radius:6px" onclick="let v=prompt('Pagou quanto?','0');if(v!==null){customers[${i}].debt=Math.max(0,customers[${i}].debt-Number(v));saveAll();renderCustomers()}">💰 Pagou</button>
+      </div>
+    `).join("") || "Sem clientes";
+  }
+
+  // Encomendas
+  function saveOrder() {
+    let c = document.getElementById("ordCust").value;
+    let it = document.getElementById("ordItem").value;
+    let t = Number(document.getElementById("ordTotal").value || 0);
+    if (!c || !it) return alert("Preenche");
+    orders.push({ cust: c, item: it, total: t, status: "Pendente", date: new Date().toISOString() });
+    saveAll(); renderOrders();
+  }
+  function renderOrders() {
+    document.getElementById("orderCount").textContent = orders.filter(o => o.status !== "Entregue").length;
+    document.getElementById("orderList").innerHTML = orders.map((o, i) => `
+      <div class="cardBox">
+        <b>🛒 ${o.cust}</b> - ${o.status}<br>${o.item}<br><b>${fmt(o.total)}</b><br>
+        <button class="teal" style="padding:8px 12px;border-radius:6px;margin-top:8px" onclick="orders[${i}].status=orders[${i}].status==='Pendente'?'Pronta':'Entregue';saveAll();renderOrders();renderHome()">${o.status === "Pendente" ? "Marcar Pronta" : "Marcar Entregue"}</button>
+      </div>
+    `).join("") || "Sem encomendas";
+  }
+
+  // Cupões
+  function saveCoupon() {
+    let code = document.getElementById("coupCode").value.trim().toUpperCase();
+    let v = Number(document.getElementById("coupVal").value || 0);
+    if (!code || !v) return alert("Código e %");
+    coupons.push({ code, val: v });
+    saveAll(); renderCoupons();
+  }
+  function renderCoupons() {
+    document.getElementById("coupList").innerHTML = coupons.map((c, i) => `
+      <div class="userCard">
+        <div style="flex:1"><b>🎟 ${c.code}</b><br>${c.val}%</div>
+        <button style="padding:8px;background:#ffe1e1;border-radius:6px" onclick="coupons.splice(${i},1);saveAll();renderCoupons()">Apagar</button>
+      </div>
+    `).join("");
+  }
+  function applyCoupon() {
+    if (!hasPerm("discount") && !isAdmin()) return alert("⛔ Sem permissão.");
+    let code = document.getElementById("coupInput").value.trim().toUpperCase();
+    let c = coupons.find(x => x.code === code);
+    if (!c) { document.getElementById("coupMsg").textContent = "Cupão inválido"; appliedCoupon = null; }
+    else { appliedCoupon = c; document.getElementById("coupMsg").textContent = "✅ " + code + " -" + c.val + "%"; }
+    renderCart();
+  }
+
+  // Finance - com vendas por funcionário
+  function renderFinance() {
+    let today = new Date().toDateString();
+    let t = sales.filter(s => new Date(s.date).toDateString() === today);
+    document.getElementById("finToday").textContent = fmt(t.reduce((a, s) => a + s.total, 0));
+    let w = new Date(); w.setDate(w.getDate() - 7);
+    document.getElementById("finWeek").textContent = fmt(sales.filter(s => new Date(s.date) >= w).reduce((a, s) => a + s.total, 0));
+    document.getElementById("finMonth").textContent = fmt(sales.filter(s => new Date(s.date).getMonth() === new Date().getMonth()).reduce((a, s) => a + s.total, 0));
+    let profit = 0;
+    sales.forEach(s => s.items.forEach(idx => {
+      let p = products[idx];
+      if (p) profit += (unitPrice(p, 1) - (p.cost || 0));
+    }));
+    document.getElementById("finProfit").textContent = fmt(profit);
+    let byPay = {};
+    sales.forEach(s => byPay[s.pay] = (byPay[s.pay] || 0) + s.total);
+    document.getElementById("finByPay").innerHTML = Object.keys(byPay).map(k => `
+      <div class="barRow"><b>${k}</b><div class="bar" style="width:${Math.min(100, byPay[k] / 100)}%"></div>${fmt(byPay[k])}</div>
+    `).join("") || "Sem vendas";
+    let byStore = {};
+    sales.forEach(s => byStore[s.storeId] = (byStore[s.storeId] || 0) + s.total);
+    document.getElementById("finByStore").innerHTML = Object.keys(byStore).map(k => `
+      <div>${stores.find(s => s.id === k)?.name || k}: <b>${fmt(byStore[k])}</b></div>
+    `).join("") || "Sem vendas";
+    let byUser = {};
+    sales.forEach(s => {
+      let n = s.user || "Sem nome";
+      if (!byUser[n]) byUser[n] = { total: 0, qtd: 0 };
+      byUser[n].total += s.total; byUser[n].qtd += 1;
+    });
+    document.getElementById("finByUser").innerHTML = Object.keys(byUser).map(k => `
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee">
+        <span>👤 <b>${k}</b><br><small>${byUser[k].qtd} venda(s)</small></span>
+        <b style="color:var(--verde)">${fmt(byUser[k].total)}</b>
+      </div>
+    `).join("") || "Sem vendas ainda";
+  }
+
+  // Analytics - stock real
+  function renderAnalytics() {
+    let days = {};
+    sales.forEach(s => {
+      let d = new Date(s.date).toLocaleDateString("pt-MZ", { day: "2-digit", month: "short" });
+      days[d] = (days[d] || 0) + s.total;
+    });
+    let max = Math.max(...Object.values(days), 1);
+    document.getElementById("analyticsBars").innerHTML = Object.keys(days).map(d => `
+      <div class="barRow"><b>${d}</b><div class="bar" style="width:${days[d] / max * 100}%"></div>${fmt(days[d])}</div>
+    `).join("") || "Sem vendas ainda";
+    let counts = {};
+    sales.forEach(s => s.items.forEach(i => counts[products[i]?.name || "Produto"] = (counts[products[i]?.name || "Produto"] || 0) + 1));
+    let top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    document.getElementById("topProduct").textContent = top ? top + " - " + counts[top] + " vendidos" : "Sem vendas";
+    let lowReal = products.filter(p => !p.isQuick && p.stock <= 3);
+    document.getElementById("lowStockList").innerHTML = lowReal.map(p => `
+      <div>${p.stock === 0 ? "🔴" : "⚠️"} ${p.name} - Stock real: ${p.stock}</div>
+    `).join("") || "Stock ok";
+  }
+
+  // Kai
+  function askKai() {
+    let q = document.getElementById("kaiInput").value.trim();
+    if (!q) return;
+    addKaiMsg(q, "me");
+    setTimeout(() => addKaiMsg(kaiAnswer(q)), 400);
+    document.getElementById("kaiInput").value = "";
+  }
+  function addKaiMsg(t, cls) {
+    let d = document.createElement("div");
+    d.className = "msg " + (cls || "");
+    d.textContent = t;
+    document.getElementById("kaiChat").appendChild(d);
+  }
+  function kaiAnswer(q) {
+    q = q.toLowerCase();
+    let ts = sales.filter(s => new Date(s.date).toDateString() === new Date().toDateString()).reduce((a, s) => a + s.total, 0);
+    if (q.includes("hoje") || q.includes("vendi")) return "Hoje vendeste " + fmt(ts);
+    if (q.includes("acabar") || q.includes("stock")) {
+      let low = products.filter(p => !p.isQuick && p.stock <= 3);
+      return low.length ? "A acabar: " + low.map(p => p.name + " (" + p.stock + ")").join(", ") : "Stock ok.";
+    }
+    return "Posso ajudar com vendas e stock.";
+  }
+  function renderCatalog() {
+    document.getElementById("catalogName").textContent = companies.find(c => c.id === currentCompanyId)?.name || "";
+    document.getElementById("catalogContact").textContent = (companies.find(c => c.id === currentCompanyId)?.addr || "") + " • " + (companies.find(c => c.id === currentCompanyId)?.phone || "");
+    document.getElementById("catalogList").innerHTML = products.filter(p => !p.isQuick).map(p => `
+      <div class="itemRow">
+        <img src="${p.img}">
+        <div style="flex:1"><b>${p.name}</b><br><small>${p.cat}</small></div>
+        <b>${fmt(p.price)}</b>
+      </div>
+    `).join("");
+  }
+
+  // Logo
+  function onLogoPick(e) {
+    let file = e.target.files[0];
+    if (!file) return;
+    if (!isAdmin()) return alert("⛔ Só Admin.");
+    let r = new FileReader();
+    r.onload = function(ev) {
+      companyLogo = ev.target.result;
+      saveAll(); applyLogo();
+      alert("✅ Logo atualizado!");
+    };
+    r.readAsDataURL(file);
+  }
+  function applyLogo() {
+    let hi = document.getElementById("homeLogoImg");
+    let he = document.getElementById("homeLogoEmpty");
+    let ri = document.getElementById("receiptLogoImg");
+    let re = document.getElementById("receiptLogoEmpty");
+    let si = document.getElementById("setLogoImg");
+    let se = document.getElementById("setLogoEmpty");
+    if (companyLogo) {
+      if (hi) { hi.src = companyLogo; hi.classList.remove("hidden"); }
+      if (he) he.classList.add("hidden");
+      if (ri) { ri.src = companyLogo; ri.style.display = "block"; }
+      if (re) re.style.display = "none";
+      if (si) { si.src = companyLogo; si.style.display = "block"; }
+      if (se) se.style.display = "none";
+    }
+  }
+  function saveSettings() {
+    let comp = companies.find(c => c.id === currentCompanyId);
+    if (comp) {
+      comp.name = document.getElementById("setCompany").value;
+      comp.addr = document.getElementById("setAddr").value;
+      comp.phone = document.getElementById("setPhone").value;
+    }
+    saveAll();
+    document.getElementById("receiptCompany").textContent = comp.name;
+    document.getElementById("receiptAddr").textContent = comp.addr;
+    document.getElementById("receiptPhone").textContent = "Tel: " + comp.phone;
+    document.getElementById("homeCompanyName2").textContent = comp.name;
+    alert("✅ Guardado!");
+  }
+
+  // Foto produto
+  function onPhotoPick(e) {
+    let file = e.target.files[0];
+    if (!file) return;
+    let r = new FileReader();
+    r.onload = function(ev) {
+      tempPhoto = ev.target.result;
+      let img = document.getElementById("prevImg");
+      img.src = tempPhoto; img.style.display = "block";
+      document.getElementById("prevName").style.display = "none";
+    };
+    r.readAsDataURL(file);
+  }
+  function removePhoto() {
+    tempPhoto = "";
+    document.getElementById("prevImg").style.display = "none";
+    document.getElementById("prevImg").src = "";
+    document.getElementById("prevName").style.display = "block";
+  }
+
+  // Scanner iPhone
+  function startScan(mode) {
+    scanMode = mode || "product";
+    document.getElementById("scanBox").classList.remove("hidden");
+    document.getElementById("scanResult").textContent = "A ler... aponta para o código";
+    setTimeout(() => {
+      try {
+        html5Qr = new Html5Qrcode("reader");
+        html5Qr.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 150 } },
+          (txt) => {
+            document.getElementById("scanResult").textContent = "✅ " + txt;
+            stopScan();
+            if (scanMode === "checkout") onCheckoutScan(txt);
+            else if (scanMode === "products") onProductsScan(txt);
+            else setCode(txt);
+          },
+          () => {}
+        ).catch(() => {
+          document.getElementById("scanResult").textContent = "Não abriu a câmara. Usa manual em baixo.";
+        });
+      } catch (e) {
+        document.getElementById("scanResult").textContent = "Usa manual em baixo.";
+      }
+    }, 200);
+  }
+  function stopScan() {
+    try { if (html5Qr) html5Qr.stop().then(() => html5Qr.clear()); } catch (e) {}
+    html5Qr = null;
+    document.getElementById("scanBox").classList.add("hidden");
+    document.getElementById("reader").innerHTML = "";
+  }
+  function startCheckoutScan() { startScan("checkout"); }
+  function onManualScan() {
+    let c = document.getElementById("scanManual").value.trim();
+    if (!c) return alert("Escreve o código");
+    stopScan();
+    if (scanMode === "checkout") onCheckoutScan(c);
+    else if (scanMode === "products") onProductsScan(c);
+    else setCode(c);
+  }
+  function setCode(code) {
+    document.getElementById("npCode").value = code;
+    document.getElementById("npCodeLabel").textContent = code;
+  }
+  function setManualCode() {
+    let c = document.getElementById("npCodeManual").value.trim();
+    if (!c) return alert("Escreve");
+    setCode(c);
+  }
+  function onProductsScan(code) {
+    let f = products.find(p => p.code === code);
+    if (f) {
+      document.getElementById("q2").value = f.name;
+      renderItems();
+      alert("✅ Encontrado: " + f.name);
+    } else alert("Código " + code + " não existe.");
+  }
+  function onCheckoutScan(code) {
+    let f = products.findIndex(p => p.code === code);
+    if (f >= 0) {
+      add(f);
+      alert("✅ " + products[f].name + " adicionado!");
+      show("checkout");
+    } else if (confirm("Código " + code + " não existe. Vender como Venda Rápida ⚡?")) {
+      openQuickSale();
+      document.getElementById("qsName").value = "Produto " + code;
+    } else {
+      guardAdmin(() => {
+        newProduct();
+        document.getElementById("npCode").value = code;
+        document.getElementById("npCodeLabel").textContent = code;
+      });
+    }
+  }
+
+  // Custo / Lucro
+  function calcMargin() {
+    let cost = Number(document.getElementById("npCost").value || 0);
+    let price = Number(document.getElementById("npPrice").value || document.getElementById("npPrice2").value || 0);
+    document.getElementById("profitLabel").textContent = fmt(price - cost);
+    document.getElementById("marginLabel").textContent = (price > 0 ? Math.round((price - cost) / price * 100) : 0) + "%";
+    document.getElementById("prevCostLabel").textContent = cost ? "Custo: " + fmt(cost) : "";
+  }
+  function syncPriceFromCost() {
+    let p2 = document.getElementById("npPrice2").value;
+    if (p2) document.getElementById("npPrice").value = p2;
+    syncPrev();
+  }
+
+  // Produtos - limpar sempre, sem duplicados
+  function clearProductForm() {
+    editingIndex = -1;
+    stockOn = true;
+    onHand = 0;
+    minimum = 0;
+    tempPhoto = "";
+    document.getElementById("npName").value = "";
+    document.getElementById("npPrice").value = "";
+    document.getElementById("npReduced").value = "";
+    document.getElementById("npDesc").value = "";
+    document.getElementById("npCat").value = "Cell Shop";
+    document.getElementById("npCatLabel").textContent = "Cell Shop";
+    document.getElementById("npCost").value = "";
+    document.getElementById("npPrice2").value = "";
+    document.getElementById("npWholesale").value = "";
+    document.getElementById("npWholesaleMin").value = "10";
+    document.getElementById("npSupplier").value = "";
+    document.getElementById("npCode").value = "";
+    document.getElementById("npCodeLabel").textContent = "Sem código";
+    document.getElementById("npCodeManual").value = "";
+    document.getElementById("prevImg").style.display = "none";
+    document.getElementById("prevImg").src = "";
+    document.getElementById("prevName").style.display = "block";
+    document.getElementById("onHandNum").textContent = "0";
+    document.getElementById("minLabel").textContent = "0";
+    document.getElementById("stockToggle").classList.add("on");
+    document.getElementById("npDeleteBtn").classList.add("hidden");
+    syncPrev();
+  }
+  function newProduct() {
+    if (!hasPerm("editProduct") && !isAdmin()) return alert("⛔ Sem permissão.");
+    clearProductForm();
+    document.getElementById("npTitle").textContent = "New product";
+    document.getElementById("npBtn").textContent = "Create product";
+    switchNP('product');
+    show('newproduct');
+  }
+  function editProduct(i) {
+    if (!hasPerm("editProduct") && !isAdmin()) return;
+    editingIndex = i;
+    let p = products[i];
+    document.getElementById("npTitle").textContent = "Edit product";
+    document.getElementById("npName").value = p.name;
+    document.getElementById("npPrice").value = p.price;
+    document.getElementById("npReduced").value = p.old || "";
+    document.getElementById("npDesc").value = p.desc || "";
+    document.getElementById("npCat").value = p.cat;
+    document.getElementById("npCatLabel").textContent = p.cat;
+    onHand = p.stock;
+    minimum = p.min || 0;
+    stockOn = true;
+    document.getElementById("stockToggle").classList.add("on");
+    document.getElementById("onHandNum").textContent = onHand;
+    document.getElementById("minLabel").textContent = minimum;
+    document.getElementById("npBtn").textContent = "Save changes";
+    document.getElementById("npDeleteBtn").classList.remove("hidden");
+    document.getElementById("npCost").value = p.cost || "";
+    document.getElementById("npWholesale").value = p.wholesale || "";
+    document.getElementById("npWholesaleMin").value = p.wholesaleMin || 10;
+    document.getElementById("npSupplier").value = p.supplier || "";
+    document.getElementById("npCode").value = p.code || "";
+    document.getElementById("npCodeLabel").textContent = p.code || "Sem código";
+    syncPrev(); calcMargin(); switchNP('product'); show('newproduct');
+  }
+  function switchNP(tab) {
+    document.getElementById("np-product").classList.toggle("hidden", tab !== "product");
+    document.getElementById("np-stock").classList.toggle("hidden", tab !== "stock");
+    document.getElementById("np-cost").classList.toggle("hidden", tab !== "cost");
+    document.getElementById("tabP").classList.toggle("sel", tab === "product");
+    document.getElementById("tabS").classList.toggle("sel", tab === "stock");
+    document.getElementById("tabC").classList.toggle("sel", tab === "cost");
+  }
+  function syncPrev() {
+    let n = document.getElementById("npName").value || "Name";
+    let p = Number(document.getElementById("npPrice").value || 0);
+    let r = Number(document.getElementById("npReduced").value || 0);
+    document.getElementById("prevName").textContent = n.slice(0, 8);
+    document.getElementById("prevProd").textContent = document.getElementById("npName").value || "Product name";
+    document.getElementById("prevPrice").textContent = r ? fmt(r) + " (riscado " + fmt(p) + ")" : fmt(p);
+  }
+  function pickCategory() {
+    let c = prompt("Categoria:", "Cell Shop");
+    if (!c) return;
+    document.getElementById("npCat").value = c;
+    document.getElementById("npCatLabel").textContent = c;
+  }
+  function aiDesc() {
+    let n = document.getElementById("npName").value || "produto";
+    document.getElementById("npDesc").value = n + " de alta qualidade, com garantia.";
+    alert("Descrição criada!");
+  }
+  function toggleStock() {
+    stockOn = !stockOn;
+    document.getElementById("stockToggle").classList.toggle("on", stockOn);
+  }
+  function editOnHand() {
+    let v = prompt("Quanto stock? (On hand):", onHand);
+    if (v === null) return;
+    onHand = Math.max(0, Number(v || 0));
+    stockOn = true;
+    document.getElementById("stockToggle").classList.add("on");
+    document.getElementById("onHandNum").textContent = onHand;
+    alert("✅ Stock: " + onHand);
+  }
+  function addStock(d) {
+    onHand = Math.max(0, onHand + d);
+    stockOn = true;
+    document.getElementById("stockToggle").classList.add("on");
+    document.getElementById("onHandNum").textContent = onHand;
+  }
+  function editMovement() { alert("On hand " + onHand); }
+  function editMinimum() {
+    let v = prompt("Minimum:", minimum);
+    if (v !== null) {
+      minimum = Number(v || 0);
+      document.getElementById("minLabel").textContent = minimum;
+    }
+  }
+  function saveProduct() {
+    let n = document.getElementById("npName").value.trim();
+    let p = Number(document.getElementById("npPrice").value);
+    if (!n || !p) return alert("Nome e Preço");
+    let code = document.getElementById("npCode").value.trim();
+    // Sem duplicados
+    let dup = products.find((x, idx) => x.name.toLowerCase() === n.toLowerCase() && idx !== editingIndex);
+    if (dup) return alert("⛔ Produto duplicado: " + dup.name);
+    if (code) {
+      let dc = products.find((x, idx) => x.code === code && x.code !== "" && idx !== editingIndex);
+      if (dc) return alert("⛔ Código duplicado no: " + dc.name);
+    }
+    let data = {
+      name: n, price: p, old: Number(document.getElementById("npReduced").value || 0),
+      cat: document.getElementById("npCat").value, desc: document.getElementById("npDesc").value,
+      stock: onHand, min: minimum,
+      cost: Number(document.getElementById("npCost").value || 0),
+      wholesale: Number(document.getElementById("npWholesale").value || 0),
+      wholesaleMin: Number(document.getElementById("npWholesaleMin").value || 10),
+      supplier: document.getElementById("npSupplier").value, code: code
+    };
+    if (editingIndex >= 0) {
+      Object.assign(products[editingIndex], data);
+      if (tempPhoto) products[editingIndex].img = tempPhoto;
+      alert("✅ Atualizado: " + n);
+    } else {
+      products.push({ ...data, storeId: currentStoreId, img: tempPhoto || "https://images.unsplash.com/photo-1588508065123-287b28e013da?w=200" });
+      alert("✅ Criado: " + n + " com stock " + onHand);
+    }
+    clearProductForm();
+    saveAll();
+    show('items');
+  }
+  function deleteProduct() {
+    if (editingIndex < 0) return;
+    if (!confirm("Apagar?")) return;
+    products.splice(editingIndex, 1);
+    saveAll();
+    clearProductForm();
+    show('items');
+  }
+  function saveStore() {
+    let n = document.getElementById("sName").value.trim();
+    if (!n) return alert("Nome");
+    stores.push({ id: "loja" + Date.now(), name: n, address: document.getElementById("sAddr").value, phone: "" });
+    saveAll(); renderStores();
+  }
+  function renderStores() {
+    document.getElementById("storeList").innerHTML = stores.map(s => `
+      <div class="userCard">
+        <div style="flex:1"><b>🏪 ${s.name}</b><br><small>${s.address || ""}</small></div>
+        <button class="teal" style="padding:8px 12px;border-radius:6px" onclick="chooseStore('${s.id}')">Usar</button>
+      </div>
+    `).join("");
+  }
+
+  // Permissões com lista
+  function addUser() {
+    let n = prompt("Nome:");
+    if (!n) return;
+    let pin = prompt("PIN:", "3333");
+    users.push({ id: "user" + Date.now(), name: n, pin: pin || "0000", role: "seller", storeId: "castro", canEdit: false, perms: { sell: true, editProduct: false, viewCost: false, viewFinance: false, viewStock: false, manageStores: false, manageUsers: false, viewCustomers: true, discount: false } });
+    saveAll(); renderUsers();
+  }
+  function renderUsers() {
+    document.getElementById("userList").innerHTML = users.map((u, i) => `
+      <div class="userCard">
+        <div class="avatar">${u.name.split(" ").map(w => w[0]).slice(0, 2).join("")}</div>
+        <div style="flex:1"><b>${u.name}</b><br><small>PIN: ${u.pin} • ${u.role}</small></div>
+        <button onclick="openPerms(${i})" style="padding:8px;background:#1cc79a;color:#fff;border-radius:6px">🔑 Permissões</button>
+      </div>
+    `).join("");
+  }
+  function openPerms(i) {
+    permEditingIndex = i;
+    let u = users[i];
+    document.getElementById("permUserName").textContent = u.name;
+    let perms = u.perms || {};
+    let list = [
+      ["sell", "Pode vender (Checkout)"],
+      ["editProduct", "Pode criar / editar produto"],
+      ["viewCost", "Pode ver Custo / Lucro"],
+      ["viewFinance", "Pode ver Finance"],
+      ["viewStock", "Pode ver Stock"],
+      ["manageStores", "Pode gerir Lojas"],
+      ["manageUsers", "Pode gerir Utilizadores"],
+      ["viewCustomers", "Pode ver Customers / Fiado"],
+      ["discount", "Pode dar desconto / cupão"]
+    ];
+    document.getElementById("permList").innerHTML = list.map(([k, label]) => `
+      <div class="permRow"><span>${label}</span><input type="checkbox" id="perm_${k}" ${perms[k] ? "checked" : ""} style="width:22px;height:22px"></div>
+    `).join("");
+    let b = document.getElementById("permBox");
+    b.classList.remove("hidden");
+    b.style.display = "flex";
+  }
+  function closePerms() {
+    let b = document.getElementById("permBox");
+    b.classList.add("hidden");
+    b.style.display = "none";
+  }
+  function savePerms() {
+    if (permEditingIndex < 0) return;
+    let u = users[permEditingIndex];
+    u.perms = {
+      sell: document.getElementById("perm_sell").checked,
+      editProduct: document.getElementById("perm_editProduct").checked,
+      viewCost: document.getElementById("perm_viewCost").checked,
+      viewFinance: document.getElementById("perm_viewFinance").checked,
+      viewStock: document.getElementById("perm_viewStock").checked,
+      manageStores: document.getElementById("perm_manageStores").checked,
+      manageUsers: document.getElementById("perm_manageUsers").checked,
+      viewCustomers: document.getElementById("perm_viewCustomers").checked,
+      discount: document.getElementById("perm_discount").checked
+    };
+    u.role = (u.perms.editProduct || u.perms.viewFinance || u.perms.manageUsers) ? "admin" : "seller";
+    u.canEdit = !!u.perms.editProduct;
+    saveAll(); renderUsers(); closePerms();
+    alert("✅ Permissões guardadas!");
+  }
+
+  // Vendas + Atacado
+  function unitPrice(p, qty) {
+    if (p.wholesale && p.wholesaleMin && qty >= p.wholesaleMin) return p.wholesale;
+    return p.price;
+  }
+  function setCat(cat, btn) {
+    currentCat = cat;
+    document.querySelectorAll("#catTabs button").forEach(b => b.classList.remove("sel"));
+    if (btn) btn.classList.add("sel");
+    render();
+  }
+  function render() {
+    let q = (document.getElementById("q").value || "").toLowerCase();
+    let list = products.filter(p => {
+      let okQ = p.name.toLowerCase().includes(q);
+      let okC = currentCat === "ALL" || (currentCat === "HIGHLIGHTS" ? p.old > 0 : p.cat === currentCat);
+      return okQ && okC && !p.isQuick;
+    });
+    document.getElementById("grid").innerHTML = list.map(p => {
+      let idx = products.indexOf(p);
+      let qtyInCart = cart.filter(c => c === idx).length;
+      let isW = p.wholesale && p.wholesaleMin && qtyInCart >= p.wholesaleMin;
+      return `
+        <div class="kyteCard" onclick="add(${idx})">
+          <img src="${p.img}">
+          ${isW ? `<span class="kyteBadge">ATACADO</span>` : ""}
+          ${qtyInCart ? `<span class="kyteBadge" style="left:auto;right:6px;top:34px;background:#37475a">${qtyInCart}x</span>` : ""}
+          <div class="kyteInfo">
+            <span class="kyteName">${p.name}</span>
+            <div class="kytePrice">${isW ? fmt(p.wholesale) + " <s style='color:#c8d0d8'>" + fmt(p.price) + "</s>" : fmt(p.price)}</div>
+            ${p.old && !isW ? `<span class="kyteOld">${fmt(p.old)}</span>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+    let btn = document.getElementById("cartBtn");
+    if (btn) {
+      btn.textContent = cart.length ? `${cart.length} items = ${fmt(total())} >` : "No item";
+      btn.className = cart.length ? "hasItems" : "";
+    }
+  }
+  function add(i) {
+    if (products[i].stock <= 0) return alert("Esgotado! Stock: " + products[i].stock);
+    let q = cart.filter(c => c === i).length;
+    if (q >= products[i].stock) return alert("Só tens " + products[i].stock + " em stock!");
+    cart.push(i);
+    render();
+    let p = products[i];
+    let nq = cart.filter(c => c === i).length;
+    if (p.wholesale && p.wholesaleMin && nq === p.wholesaleMin) {
+      alert("✅ ATACADO! " + p.name + " agora a " + fmt(p.wholesale) + " cada!");
+    }
+  }
+  function total() {
+    let counts = {};
+    cart.forEach(i => counts[i] = (counts[i] || 0) + 1);
+    let sub = 0;
+    Object.keys(counts).forEach(i => sub += unitPrice(products[i], counts[i]) * counts[i]);
+    let disc = Number(document.getElementById("discountInput")?.value || 0);
+    let cd = appliedCoupon ? sub * appliedCoupon.val / 100 : 0;
+    return Math.max(0, sub - disc - cd);
+  }
+  function subtotalBeforeDiscount() {
+    let counts = {};
+    cart.forEach(i => counts[i] = (counts[i] || 0) + 1);
+    let s = 0;
+    Object.keys(counts).forEach(i => s += unitPrice(products[i], counts[i]) * counts[i]);
+    return s;
+  }
+  function renderCart() {
+    let c = {};
+    cart.forEach(i => c[i] = (c[i] || 0) + 1);
+    document.getElementById("cartList").innerHTML = Object.keys(c).map(i => {
+      let p = products[i];
+      let qty = c[i];
+      let isW = p.wholesale && p.wholesaleMin && qty >= p.wholesaleMin;
+      let up = unitPrice(p, qty);
+      return `
+        <div style="padding:14px 0;border-bottom:1px solid #eee">
+          <div style="display:flex;justify-content:space-between">
+            <span>${qty} X <b>${p.name}</b></span>
+            <b>${fmt(up * qty)}</b>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:4px">
+            <span>
+              <button onclick="removeOne(${i})" style="background:#ffe1e1;padding:4px 10px;border-radius:5px">-</button>
+              <button onclick="add(${i});renderCart()" style="background:#eafffa;padding:4px 10px;border-radius:5px">+</button>
+              ${isW ? `<br><span style="color:var(--verde);font-weight:bold">✅ Atacado ${fmt(up)}</span>` : ""}
+            </span>
+            <span>${fmt(up)} / unid.</span>
+          </div>
+        </div>
+      `;
+    }).join("") || "Carrinho vazio";
+    document.getElementById("cartTotal").textContent = "TOTAL: " + fmt(total());
+    let sub = subtotalBeforeDiscount();
+    let saving = 0;
+    Object.keys(c).forEach(i => {
+      let p = products[i];
+      if (p.wholesale && p.wholesaleMin && c[i] >= p.wholesaleMin) saving += (p.price - p.wholesale) * c[i];
+    });
+    document.getElementById("cartInfo").textContent = (saving > 0 ? `💰 Poupou ${fmt(saving)} com atacado! ` : "") + `Subtotal: ${fmt(sub)}`;
+    let b2 = document.getElementById("cartBtn2");
+    if (b2) b2.textContent = `${cart.length} items = ${fmt(total())} >`;
+  }
+  function removeOne(i) {
+    let idx = cart.indexOf(Number(i));
+    if (idx > -1) cart.splice(idx, 1);
+    renderCart(); render();
+  }
+
+  // Venda Rápida - não conta para stock
+  function openQuickSale() {
+    document.getElementById("quickSaleBox").classList.remove("hidden");
+    document.getElementById("quickSaleBox").style.display = "flex";
+    document.getElementById("qsName").value = "";
+    document.getElementById("qsPrice").value = "";
+    document.getElementById("qsQty").value = "1";
+    updateQsTotal();
+  }
+  function closeQuickSale() {
+    document.getElementById("quickSaleBox").classList.add("hidden");
+    document.getElementById("quickSaleBox").style.display = "none";
+  }
+  function updateQsTotal() {
+    document.getElementById("qsTotal").textContent = fmt(
+      Number(document.getElementById("qsPrice").value || 0) *
+      Number(document.getElementById("qsQty").value || 1)
+    );
+  }
+  document.addEventListener("input", e => {
+    if (e.target.id === "qsPrice" || e.target.id === "qsQty") updateQsTotal();
+  });
+  function addQuickSale() {
+    let name = document.getElementById("qsName").value.trim();
+    let price = Number(document.getElementById("qsPrice").value || 0);
+    let qty = Number(document.getElementById("qsQty").value || 1);
+    if (!name || !price) return alert("Nome e preço!");
+    let idx = products.length;
+    products.push({
+      name: name + " ⚡", price: price, old: 0, cat: "Venda Rápida", desc: "",
+      storeId: currentStoreId, stock: 0, min: 0, cost: 0, wholesale: 0, wholesaleMin: 0,
+      supplier: "", code: "", img: "https://images.unsplash.com/photo-1588508065123-287b28e013da?w=200", isQuick: true
+    });
+    for (let i = 0; i < qty; i++) cart.push(idx);
+    saveAll(); closeQuickSale(); render(); show("cart");
+  }
+
+  function renderPay() {
+    document.getElementById("payTotal").textContent = total().toLocaleString("pt-MZ", { minimumFractionDigits: 2 });
+    let o = ["Cash", "Debit Card", "Credit Card", "Store Credit", "Payment Link", "Others"];
+    document.getElementById("payGrid").innerHTML = o.map(x => `
+      <button style="background:#fff;padding:18px 5px;font-weight:bold;color:${payMethod === x ? "var(--verde)" : "#5a6b7d"}" onclick="payMethod='${x}';renderPay()">${x === "Payment Link" ? "M-Pesa / e-Mola" : x}</button>
+    `).join("");
+  }
+  function payLater() {
+    payMethod = "Pay Later";
+    let cust = document.getElementById("custName")?.value || "";
+    if (cust) {
+      let c = customers.find(x => x.name.toLowerCase() === cust.toLowerCase());
+      if (c) c.debt += total();
+      else customers.push({ name: cust, phone: "", debt: total() });
+      saveAll();
+    }
+    finish();
+  }
+  function finish() {
+    try {
+      if (!cart.length) { alert("Carrinho vazio!"); show("checkout"); return; }
+      let s = {
+        id: Date.now(), date: new Date().toISOString(), items: [...cart], total: total(),
+        pay: payMethod, storeId: currentStoreId, user: currentUser ? currentUser.name : "Dono",
+        customer: document.getElementById("custName")?.value || ""
+      };
+      cart.forEach(i => {
+        if (products[i] && !products[i].isQuick) products[i].stock = Math.max(0, products[i].stock - 1);
+      });
+      sales.push(s);
+      lastSale = s;
+      saveAll();
+      document.getElementById("doneTotal").textContent = fmt(s.total);
+      let c = {};
+      s.items.forEach(i => c[i] = (c[i] || 0) + 1);
+      let sub = 0;
+      Object.keys(c).forEach(i => sub += unitPrice(products[i], c[i]) * c[i]);
+      document.getElementById("rItems").innerHTML = Object.keys(c).map(i => {
+        let p = products[i];
+        let up = unitPrice(p, c[i]);
+        let isW = p.wholesale && p.wholesaleMin && c[i] >= p.wholesaleMin;
+        return `
+          <tr>
+            <td>${c[i]}x</td>
+            <td>${p.name}${isW ? `<br><small style="color:var(--verde)">Atacado ${fmt(up)}</small>` : ""}</td>
+            <td style="text-align:right">${fmt(up)}</td>
+            <td style="text-align:right"><b>${fmt(up * c[i])}</b></td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("rTotal").textContent = fmt(s.total);
+      document.getElementById("rSubtotal").textContent = fmt(sub);
+      document.getElementById("rDiscount").textContent = fmt(Math.max(0, sub - s.total));
+      document.getElementById("rPaid").textContent = fmt(s.total);
+      document.getElementById("rNumber").textContent = String(sales.length).padStart(5, '0');
+      document.getElementById("rDate").textContent = new Date().toLocaleString("pt-MZ");
+      document.getElementById("rSeller").textContent = s.user;
+      document.getElementById("rCustomer").textContent = s.customer || "-";
+      document.getElementById("rPay").textContent = s.pay;
+      document.getElementById("rStore2").textContent = stores.find(x => x.id === currentStoreId)?.name || "";
+      document.getElementById("receiptStore").textContent = "Loja: " + (stores.find(x => x.id === currentStoreId)?.name || "");
+      let comp = companies.find(c => c.id === currentCompanyId);
+      if (comp) {
+        document.getElementById("receiptCompany").textContent = comp.name;
+        document.getElementById("receiptAddr").textContent = comp.addr;
+        document.getElementById("receiptPhone").textContent = "Tel: " + comp.phone;
+        document.getElementById("receiptThanks").textContent = comp.name;
+      }
+      applyLogo();
+      cart = []; appliedCoupon = null;
+      saveAll();
+      show("done");
+    } catch (err) {
+      alert("Erro: " + err.message);
+    }
+  }
+  function renderTrans() {
+    document.getElementById("transList").innerHTML = sales.slice().reverse().map((s, revIdx) => {
+      let realIdx = sales.length - 1 - revIdx;
+      return `
+        <div onclick="openTransOptions(${realIdx})" style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;cursor:pointer">
+          <span>🧾 <b>${fmt(s.total)}</b><br><small>${s.items.length} items • ${s.pay} • ${stores.find(x => x.id === s.storeId)?.name || ""} • 👆 Opções</small></span>
+          <span>${new Date(s.date).toLocaleString("pt-MZ")}</span>
+        </div>
+      `;
+    }).join("") || "Sem vendas";
+    document.getElementById("last30").textContent = `${fmt(sales.reduce((a, s) => a + s.total, 0))} from ${sales.length} sales`;
+  }
+  function openTransOptions(idx) {
+    selectedTransIndex = idx;
+    let s = sales[idx];
+    document.getElementById("transOptId").textContent = "#" + String(idx + 1).padStart(5, '0');
+    document.getElementById("transOptInfo").textContent = fmt(s.total) + " • " + s.pay + " • " + new Date(s.date).toLocaleString("pt-MZ");
+    let b = document.getElementById("transOptions");
+    b.classList.remove("hidden");
+    b.style.display = "flex";
+  }
+  function closeTransOptions() {
+    let b = document.getElementById("transOptions");
+    b.classList.add("hidden");
+    b.style.display = "none";
+  }
+  function viewTransReceipt() {
+    if (selectedTransIndex < 0) return;
+    let s = sales[selectedTransIndex];
+    lastSale = s;
+    let c = {};
+    s.items.forEach(i => c[i] = (c[i] || 0) + 1);
+    let sub = 0;
+    Object.keys(c).forEach(i => sub += unitPrice(products[i], c[i]) * c[i]);
+    document.getElementById("rItems").innerHTML = Object.keys(c).map(i => {
+      let p = products[i];
+      let up = unitPrice(p, c[i]);
+      return `<tr><td>${c[i]}x</td><td>${p.name}</td><td style="text-align:right">${fmt(up)}</td><td style="text-align:right"><b>${fmt(up * c[i])}</b></td></tr>`;
+    }).join("");
+    document.getElementById("rTotal").textContent = fmt(s.total);
+    document.getElementById("rSubtotal").textContent = fmt(sub);
+    document.getElementById("rDiscount").textContent = fmt(Math.max(0, sub - s.total));
+    document.getElementById("rPaid").textContent = fmt(s.total);
+    document.getElementById("rNumber").textContent = String(selectedTransIndex + 1).padStart(5, '0');
+    document.getElementById("rDate").textContent = new Date(s.date).toLocaleString("pt-MZ");
+    document.getElementById("rSeller").textContent = s.user;
+    document.getElementById("rCustomer").textContent = s.customer || "-";
+    document.getElementById("rPay").textContent = s.pay;
+    closeTransOptions();
+    show("receipt");
+  }
+  function shareReceipt() {
+    let s = lastSale || sales[sales.length - 1];
+    if (!s) return alert("Sem recibo.");
+    let txt = "🧾 RECIBO - " + (Continuação — cola isto no fim do ficheiro que te mandei, mesmo antes de `</script></body></html>`:
+
+```html
+  function shareReceipt() {
+    let s = lastSale || sales[sales.length - 1];
+    if (!s) return alert("Sem recibo.");
+    let txt = "🧾 RECIBO - " + (companies.find(c => c.id === currentCompanyId)?.name || "Florian") + "%0A" + "Total: " + fmt(s.total) + "%0A" + "Pagamento: " + s.pay;
+    window.open("https://wa.me/?text=" + txt, "_blank");
+  }
+
+  function cancelTransaction() {
+    if (selectedTransIndex < 0) return;
+    if (!confirm("Cancelar? Stock volta.")) return;
+    let s = sales[selectedTransIndex];
+    s.items.forEach(i => {
+      if (products[i] && !products[i].isQuick) products[i].stock += 1;
+    });
+    sales.splice(selectedTransIndex, 1);
+    saveAll();
+    closeTransOptions();
+    renderTrans();
+    renderHome();
+    alert("✅ Cancelada. Stock devolvido.");
+  }
+
+  function renderItems() {
+    let q = (document.getElementById("q2").value || "").toLowerCase();
+    let list = products.filter(p => !p.isQuick && p.name.toLowerCase().includes(q));
+    document.getElementById("itemsList").innerHTML = list.map(p => {
+      let idx = products.indexOf(p);
+      return `
+        <div class="itemRow" onclick="if(isAdmin()||hasPerm('editProduct')) editProduct(${idx})">
+          <img src="${p.img}">
+          <div style="flex:1"><b>${p.name}</b><br><small>${p.cat} • Stock: ${p.stock}</small></div>
+          <div style="text-align:right">${p.old ? `<s style="color:#999">${fmt(p.old)}</s><br>` : ""}<b>${fmt(p.price)}</b></div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Início
+  fillLogin();
+  applyLogo();
+  applyPermissions();
+</script>
+</body>
+</html>
