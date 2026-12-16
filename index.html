@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+  <head>
+      <body>
+   <!-- TELA 1 -->
+<div id="tela1" style="text-align: center; margin-top: 80px;">
+
+<div style="background: #1a73e8; color: white; padding: 20px; border-radius: 20px;">
+<div style="font-size: 60px;">🛒</div>
+<h1 style="margin: 0;">FLORIAN POS</h1>
+<p style="margin: 0;">Sistema de Vendas</p>
+</div>
+<br>
+<p>Inicie sessão ou crie uma conta</p>
+
+<button onclick="irParaLogin()" style="background: blue; color: white; width: 250px; padding: 12px; border: 0; border-radius: 10px;">INICIAR SESSÃO</button>
+<br><br>
+<button onclick="irParaCriarConta()" style="background: green; color: white; width: 250px; padding: 12px; border: 0; border-radius: 10px;">CRIAR CONTA</button>
+<br><br>
+<button style="background: orange; color: white; width: 250px; padding: 12px; border: 0; border-radius: 10px;">REDEFINIR SENHA</button>
+<br><br>
+<br><br>
+<hr>
+<p style="font-size: 13px; color: gray;">Precisas de ajuda?</p>
+<p style="font-size: 13px;">🌐 <a href="https://www.florianbusinessservices.blogspot.com">www.florianbusinessservices.blogspot.com</a></p>
+<p style="font-size: 13px;">📞 <a href="https://wa.me/258851718069">+258 85 171 8069 - WhatsApp</a></p>
+<p style="font-size: 13px;">📧 <a href="mailto:florianonhassengo@gmail.com">florianonhassengo@gmail.com</a></p>
+</div>
+
+<!-- TELA 2 - LOGIN -->
+<div id="tela2" style="text-align: center; margin-top: 80px; display: none;">
+
+<h1>INICIAR SESSÃO</h1>
+<p>Escreve o teu email ou número e senha</p>
+
+<input placeholder="Número de telefone" style="width: 250px; padding: 12px; border-radius: 10px;">
+<br><br>
+<input placeholder="Senha" type="password" style="width: 250px; padding: 12px; border-radius: 10px;">
+<br><br>
+<button onclick="entrar()" style="background: blue; color: white; width: 250px; padding: 12px; border: 0; border-radius: 10px;">ENTRAR</button>
+<br><br>
+<button onclick="voltar()" style="background: gray; color: white; width: 250px; padding: 12px; border: 0; border-radius: 10px;">VOLTAR</button>
+
+</div>
+<!-- TELA 4 - VENDAS -->
+<div id="tela4" style="text-align: center; margin-top: 40px; display: none;">
+
+<img id="logoMostrado" style="width: 80px; height: 80px; border-radius: 50%; display: none;">
+<h1 id="nomeEmpresaMostrado">FLORIAN POS - VENDAS</h1>
+
+<p>Aqui vão aparecer os produtos</p>
+
+</div>
+   <!-- TELA 3 - CRIAR CONTA -->
+<div id="tela3" style="display: none; text-align: center;">
+<div style="background: #1a73e8; color: white; padding: 15px; border-radius: 15px;">
+<h2 style="margin: 0;">🛒 FLORIAN POS</h2>
+<p style="margin: 0; font-size: 14px;">Sistema de Vendas</p>
+</div>
+<br>
+<h1>CRIAR CONTA</h1>
+<p>Nome:</p>
+<input type="text" placeholder="Teu nome"><br><br>
+<p>Nome da Empresa:</p>
+<input id="nomeEmpresa" type="text" placeholder="Ex: FLORIAN POS"><br><br>
+
+<p>Logotipo da Empresa:</p>
+<input id="logoEmpresa" type="file" accept="image/*"><br>
+<p style="font-size: 12px; color: gray;">Podes carregar uma imagem ou tirar uma foto</p>
+<br>
+<p>Email:</p>
+<input type="text" placeholder="Teu email"><br><br>
+<p>Senha:</p>
+<input type="password" placeholder="Cria uma senha"><br><br>
+<button onclick="criarConta()" style="background: green; color: white;">CRIAR</button><br><br>
+<button onclick="voltar()">VOLTAR</button>
+</div> 
+<script>
+
+function irParaLogin() {
+  document.getElementById("tela1").style.display = "none";
+  document.getElementById("tela2").style.display = "block";
+}
+function voltar() {
+  document.getElementById("tela2").style.display = "none";
+  document.getElementById("tela1").style.display = "block";
+}
+function entrar() {
+  document.getElementById("tela2").style.display = "none";
+  document.getElementById("tela4").style.display = "block";
+}
+function irParaCriarConta() {
+  document.getElementById("tela1").style.display = "none";
+  document.getElementById("tela3").style.display = "block";
+}
+
+function criarConta() {
+  var nome = document.getElementById("nomeEmpresa").value;
+  if (nome !== "") {
+    document.getElementById("nomeEmpresaMostrado").innerText = nome + " - VENDAS";
+  }
+
+  var ficheiro = document.getElementById("logoEmpresa").files[0];
+  if (ficheiro) {
+    var leitor = new FileReader();
+    leitor.onload = function(e) {
+      var img = document.getElementById("logoMostrado");
+      img.src = e.target.result;
+      img.style.display = "block";
+    };
+    leitor.readAsDataURL(ficheiro);
+  }
+
+  document.getElementById("tela3").style.display = "none";
+  document.getElementById("tela4").style.display = "block";
+}
+
+</script> 
+
+</body>
+    </html>
