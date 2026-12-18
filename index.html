@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html>
-  <head>
-      <body>
-   <!-- TELA 1 -->
-<div id="tela1" style="text-align: center; margin-top: 80px;">
+<head>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+   <div id="tela1" style="text-align: center; margin: 40px auto 0; width: 90%; max-width: 400px;">
 
 <div style="background: #1a73e8; color: white; padding: 20px; border-radius: 20px;">
 <div style="font-size: 60px;">🛒</div>
@@ -28,27 +29,94 @@
 </div>
 
 <!-- TELA 2 - LOGIN -->
-<div id="tela2" style="text-align: center; margin-top: 80px; display: none;">
+<div id="tela2" style="text-align: center; margin: 40px auto 0; width: 90%; max-width: 400px; display: none;">
 
 <h1>INICIAR SESSÃO</h1>
 <p>Escreve o teu email ou número e senha</p>
 
-<input placeholder="Número de telefone" style="width: 250px; padding: 12px; border-radius: 10px;">
+<input placeholder="Número de telefone" style="width: 100%; padding: 12px; border-radius: 10px;">
 <br><br>
-<input placeholder="Senha" type="password" style="width: 250px; padding: 12px; border-radius: 10px;">
+<input placeholder="Senha" type="password" style="width: 100%; padding: 12px; border-radius: 10px;">
 <br><br>
-<button onclick="entrar()" style="background: blue; color: white; width: 250px; padding: 12px; border: 0; border-radius: 10px;">ENTRAR</button>
+<button onclick="entrar()" style="background: blue; color: white; width: 100%; padding: 12px; border: 0; border-radius: 10px;">ENTRAR</button>
 <br><br>
-<button onclick="voltar()" style="background: gray; color: white; width: 250px; padding: 12px; border: 0; border-radius: 10px;">VOLTAR</button>
+<button onclick="voltar()" style="background: gray; color: white; width: 100%; padding: 12px; border: 0; border-radius: 10px;">VOLTAR</button>
+<br><br>
+<p style="color: gray; font-size: 13px;">OU ENTRE COM</p>
 
+<div style="display: flex; gap: 10px; justify-content: center;">
+  <button onclick="entrar()" style="background: white; border: 1px solid #ccc; padding: 10px; border-radius: 10px; flex: 1; font-weight: bold;">🇫 Facebook</button>
+  <button onclick="entrar()" style="background: white; border: 1px solid #ccc; padding: 10px; border-radius: 10px; flex: 1; font-weight: bold;">🇬 Google</button>
 </div>
+
+<br>
+<p style="font-size: 12px; color: gray;">Ao criar a tua conta concordas com os <a href="#">Termos de uso</a> e <a href="#">Política de privacidade</a></p>
+</div>
+
 <!-- TELA 4 - VENDAS -->
-<div id="tela4" style="text-align: center; margin-top: 40px; display: none;">
+<div id="tela4" style="display: none; font-family: sans-serif; background: #f5f5f5; min-height: 100vh;">
 
-<img id="logoMostrado" style="width: 80px; height: 80px; border-radius: 50%; display: none;">
-<h1 id="nomeEmpresaMostrado">FLORIAN POS - VENDAS</h1>
+  <!-- TOPO ESCURO -->
+  <div style="background: #2f3e4d; color: white; padding: 20px; border-radius: 0 0 20px 20px; text-align: center;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-size: 22px;">☰ &nbsp; <b>Início</b></span>
+      <button style="background: white; border: 0; padding: 8px 15px; border-radius: 20px; font-weight: bold;">ASSINAR</button>
+    </div>
+    <br>
+   <p style="color: #2dd4a8; margin: 5px 0;">Ontem: <span style="color: white;">MT <span id="totalOntem">0,00</span></span></p>
+<p style="color: #2dd4a8; margin: 0;">Esse mês: <span style="color: white;">MT <span id="totalMes">0,00</span></span></p>
+    <br>
+    <button onclick="registrarVenda()" style="background: #2dd4a8; color: white; width: 100%; padding: 15px; border: 0; border-radius: 12px; font-size: 18px; font-weight: bold;">Registrar venda</button>
+  </div>
 
-<p>Aqui vão aparecer os produtos</p>
+  <br>
+<!-- PRODUTOS - INVENTÁRIO COM GRÁFICO -->
+<div style="background: white; margin: 15px; padding: 15px; border-radius: 15px;">
+  <h2>Produto</h2>
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h1 id="numProdutos" style="margin: 0;">0</h1>
+      <p style="margin: 0; font-weight: bold;">PRODUTOS CADASTRADOS</p>
+    </div>
+    <button onclick="adicionarProduto()" style="background: #2dd4a8; color: white; padding: 12px 20px; border: 0; border-radius: 10px; font-weight: bold;">+ Produto</button>
+  </div>
+
+  <hr>
+  <p>💰 <b>Valor do Inventário:</b><br><span id="valorVenda" style="font-size: 22px; font-weight: bold; color: #ff9800;">0 MT</span></p>
+  <p>🛒 <b>Custo:</b> <span id="valorCusto" style="font-weight: bold; color: #2196F3;">0 MT</span></p>
+  <p>📈 <b>Lucro Esperado:</b> <span id="valorLucro" style="font-weight: bold; color: #2dd4a8;">0 MT</span></p>
+<p>🎯 <b>Margem de Lucro:</b> <span id="margemLucro" style="font-weight: bold; color: #2dd4a8; font-size: 18px;">0%</span></p>
+<div>
+
+  <hr>
+  <p style="text-align: center;"><b>Onde está o teu dinheiro?</b></p>
+  <div id="graficoPizza" style="width: 150px; height: 150px; border-radius: 50%; background: #eee; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+    <div style="width: 85px; height: 85px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; text-align: center;" id="textoPizza">Sem<br>produtos</div>
+  </div>
+  <p style="text-align: center; font-size: 13px;">🔵 Custo &nbsp; 🟢 Lucro &nbsp;</p>
+
+  <button onclick="gerenciarEstoque()" style="background: #2dd4a8; color: white; width: 100%; padding: 15px; border: 0; border-radius: 12px; font-weight: bold;">🛒 Gerenciar estoque</button>
+</div>
+<br>
+  <b>Por que cadastrar estoque?</b>
+  <p>Tenha controle sobre as quantidades de produtos disponíveis, evitando faltas ou excessos.</p>
+</div>
+
+  <br>
+
+  <!-- REGISTRO -->
+  <div style="background: white; margin: 0 15px; padding: 20px; border-radius: 15px; box-shadow: 0 2px 8px #ddd;">
+    <h2>Registro de vendas</h2>
+    <div style="display: flex; gap: 15px; align-items: center;">
+      <div style="font-size: 60px;">🧾</div>
+      <div style="text-align: center; flex: 1;">
+        <p>Comece a registrar os pedidos dos seus clientes para ter um maior controle de suas vendas.</p>
+        <button onclick="registrarVenda()" style="background: #2dd4a8; color: white; border: 0; padding: 12px; border-radius: 10px; font-weight: bold; width: 100%;">+ Simular venda</button>
+      </div>
+    </div>
+    <div id="listaVendas" style="margin-top: 15px; text-align: left;"></div>
+  </div>
+  <br><br>
 
 </div>
    <!-- TELA 3 - CRIAR CONTA -->
@@ -74,8 +142,120 @@
 <input type="password" placeholder="Cria uma senha"><br><br>
 <button onclick="criarConta()" style="background: green; color: white;">CRIAR</button><br><br>
 <button onclick="voltar()">VOLTAR</button>
+<br>
+<p style="font-size: 12px; color: gray;">Ao criar a tua conta concordas com os <a href="#">Termos de uso</a> e <a href="#">Política de privacidade</a></p>
 </div> 
+<!-- TELA 6 - ADICIONAR PRODUTO V2 -->
+<div id="tela6" style="display: none; font-family: sans-serif; background: #f5f5f5; min-height: 100vh; padding: 15px;">
+  <h2 style="text-align: center;">+ Adicionar Produto</h2>
+
+  <!-- FOTO FIXA NO TOPO -->
+  <div style="background: white; padding: 15px; border-radius: 15px; text-align: center; position: sticky; top: 0; z-index: 10;">
+    <img id="previewFoto" style="width: 90px; height: 90px; border-radius: 15px; display: none; object-fit: cover; border: 2px solid #2dd4a8;">
+    <p id="textoFoto" style="margin: 5px;">Adicione ou tire uma foto do produto</p>
+    <button onclick="document.getElementById('inputCamera').click()" style="background: #2dd4a8; color: white; padding: 12px; border: 0; border-radius: 10px; font-weight: bold;">📸 Tirar Foto</button>
+    <button onclick="document.getElementById('inputGaleria').click()" style="background: #ff9800; color: white; padding: 12px; border: 0; border-radius: 10px; font-weight: bold;">🖼️ Galeria</button>
+    <input id="inputCamera" type="file" accept="image/*" capture="environment" style="display: none;" onchange="mostrarFoto(this)">
+    <input id="inputGaleria" type="file" accept="image/*" style="display: none;" onchange="mostrarFoto(this)">
+  </div>
+  <br>
+
+  <div style="background: white; padding: 20px; border-radius: 15px;">
+    <p><b>Nome do produto:</b></p>
+    <input id="novoNome" placeholder="Ex: Arroz 10kg" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc;">
+    <br><br>
+    <p><b>Preço de venda (MT):</b></p>
+    <input id="novoPreco" type="number" placeholder="Ex: 350" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc;">
+    <br><br>
+    <p><b>Preço de compra (MT):</b></p>
+    <input id="novoCompra" type="number" placeholder="Ex: 300" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc;">
+    <br><br>
+    <p><b>Estoque:</b></p>
+    <input id="novoEstoque" type="number" placeholder="Ex: 10" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc;">
+    <br><br>
+    <p><b>Quantidade mínima:</b></p>
+    <input id="novoMinimo" type="number" placeholder="Ex: 2" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc;">
+    <br><br>
+    <p><b>Categoria:</b></p>
+    <select id="novoCategoria" style="width: 100%; padding: 12px; border-radius: 10px;">
+      <option value="">-- Escolhe categoria --</option>
+    </select>
+    <br>
+    <button onclick="criarCategoria()" style="background: #eee; width: 100%; padding: 10px; border: 0; border-radius: 10px; margin-top: 8px;">+ Criar nova categoria</button>
+    <br><br>
+    <p><b>Código de barras:</b></p>
+<input id="novoCodigo" placeholder="Ex: 123456789" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc;">
+<br>
+<button onclick="iniciarScanner()" style="background: #2196F3; color: white; width: 100%; padding: 12px; border: 0; border-radius: 10px; margin-top: 8px; font-weight: bold;">📷 SCANEAR CÓDIGO DE BARRAS</button>
+<div id="scanner" style="display: none; margin-top: 10px;">
+<div id="reader" style="width: 100%;"></div>
+<button onclick="pararScanner()" style="background: red; color: white; width: 100%; padding: 10px; border: 0; border-radius: 10px; margin-top: 8px;">✖ Fechar Scanner</button>
+</div>
+
+<br><br>
+<button onclick="salvarProduto()" style="background: #2dd4a8; color: white; width: 100%; padding: 15px; border: 0; border-radius: 12px; font-size: 18px; font-weight: bold;">Salvar Produto ✅</button>
+<br><br>
+<button onclick="voltarParaInicio2()" style="background: gray; color: white; width: 100%; padding: 12px; border: 0; border-radius: 10px;">VOLTAR</button>
+</div>
+</div>
+    <!-- TELA 7 - PRODUTOS / ITENS / ESTOQUE -->
+<div id="tela7" style="display: none; font-family: sans-serif; background: #f5f5f5; min-height: 100vh; padding-bottom: 90px;">
+  <div style="background: white; padding: 15px;">
+    <h2 style="margin: 0;">Produtos (<span id="numProdutosTela7">0</span>)</h2>
+    <br>
+    <div style="display: flex; gap: 0; border-bottom: 2px solid #eee;">
+      <button id="abaItensBtn" onclick="trocarAba('itens')" style="flex: 1; background: none; border: 0; padding: 12px; font-weight: bold; border-bottom: 3px solid #2dd4a8; color: black;">ITENS</button>
+      <button id="abaEstoqueBtn" onclick="trocarAba('estoque')" style="flex: 1; background: none; border: 0; padding: 12px; font-weight: bold; border-bottom: 3px solid transparent; color: gray;">ESTOQUE</button>
+    </div>
+    <br>
+    <div style="display: flex; gap: 10px;">
+      <input id="pesquisaTela7" oninput="mostrarEstoque()" placeholder="🔍 Item ou código" style="flex: 1; padding: 12px; border-radius: 25px; border: 1px solid #ddd; background: #f5f5f5;">
+      <button onclick="adicionarProduto()" style="background: #2dd4a8; color: white; border: 0; width: 45px; height: 45px; border-radius: 50%; font-size: 24px; font-weight: bold;">+</button>
+    </div>
+  </div>
+
+  <div id="listaEstoque" style="padding: 10px;"></div>
+
+  <!-- BARRA ESCURA MEIO TRANSPARENTE - SÓ NA ABA ESTOQUE -->
+  <div id="barraInventario" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.85); color: white; padding: 12px 15px; display: flex; justify-content: space-between; font-size: 13px; z-index: 100;">
+    <div>💰 Inventário<br><b id="barraValor">0 MT</b></div>
+    <div>🛒 Custo<br><b id="barraCusto">0 MT</b></div>
+    <div>📈 Lucro<br><b id="barraLucro" style="color: #2dd4a8;">0 MT</b></div>
+    <div>🎯 Margem<br><b id="barraMargem">0%</b></div>
+  </div>
+
+  <button onclick="voltarParaTela4()" style="background: gray; color: white; width: calc(100% - 30px); margin: 15px; padding: 12px; border: 0; border-radius: 10px;">VOLTAR</button>
+</div>
+
 <script>
+var totalHoje = 0;
+var totalMes = 0;
+var numVendas = 0;
+var numProdutos = 0;
+
+function adicionarProduto() {
+  var nome = prompt("Nome do produto:");
+  var preco = prompt("Preço em MT:");
+  if (nome && preco) {
+    numProdutos = numProdutos + 1;
+    document.getElementById("numProdutos").innerText = numProdutos;
+    document.getElementById("listaProdutos").innerHTML += "<p>✅ " + nome + " - " + preco + " MT</p>";
+  }
+}
+
+function registrarVenda() {
+  var valor = prompt("Valor da venda em MT:");
+  if (valor) {
+    totalHoje = totalHoje + Number(valor);
+    totalMes = totalMes + Number(valor);
+    numVendas = numVendas + 1;
+    document.getElementById("totalHoje").innerText = totalHoje.toFixed(2).replace(".", ",");
+    document.getElementById("totalMes").innerText = totalMes.toFixed(2).replace(".", ",");
+    document.getElementById("numVendas").innerText = numVendas;
+    document.getElementById("listaVendas").innerHTML += "<p>🧾 Venda " + numVendas + " - " + valor + " MT</p>";
+    alert("Venda registrada! ✅");
+  }
+}
 
 function irParaLogin() {
   document.getElementById("tela1").style.display = "none";
@@ -113,6 +293,255 @@ function criarConta() {
 
   document.getElementById("tela3").style.display = "none";
   document.getElementById("tela4").style.display = "block";
+}
+var produtosSalvos = [];
+var numProdutos = 0;
+
+function adicionarProduto() {
+  document.getElementById("tela4").style.display = "none";
+  document.getElementById("tela6").style.display = "block";
+}
+function voltarParaInicio2() {
+  document.getElementById("tela6").style.display = "none";
+  document.getElementById("tela4").style.display = "block";
+}
+function mostrarFoto(input) {
+  if (input.files[0]) {
+    var leitor = new FileReader();
+    leitor.onload = function(e) {
+      var img = document.getElementById("previewFoto");
+      img.src = e.target.result;
+      img.style.display = "block";
+    };
+    leitor.readAsDataURL(input.files[0]);
+  }
+}
+
+function salvarProduto() {
+  var nome = document.getElementById("novoNome").value.trim();
+  var preco = document.getElementById("novoPreco").value;
+  var compra = document.getElementById("novoCompra").value;
+  var estoque = document.getElementById("novoEstoque").value;
+  var minimo = document.getElementById("novoMinimo").value;
+  var categoria = document.getElementById("novoCategoria").value;
+  var codigo = document.getElementById("novoCodigo").value.trim();
+  var foto = document.getElementById("previewFoto").src;
+
+  if (nome == "" || preco == "") { alert("Escreve nome e preço!"); return; }
+
+  // INTELIGENTE - NÃO DUPLICAR
+  for (var i = 0; i < produtosSalvos.length; i++) {
+    if (produtosSalvos[i].nome.toLowerCase() == nome.toLowerCase()) {
+      alert("⚠️ Este produto já existe: " + nome + ". Adiciona estoque nele em vez de criar outro!");
+      return;
+    }
+    if (codigo != "" && produtosSalvos[i].codigo == codigo) {
+      alert("⚠️ Este código de barras já é do produto: " + produtosSalvos[i].nome);
+      return;
+    }
+  }
+
+  var lucro = Number(preco) - Number(compra || 0);
+  var aviso = "";
+  if (Number(estoque) <= Number(minimo || 0)) { aviso = " ⚠️ ESTOQUE BAIXO!"; }
+
+  produtosSalvos.push({nome: nome, codigo: codigo});
+  produtosSalvos[produtosSalvos.length-1].preco = Number(preco);
+produtosSalvos[produtosSalvos.length-1].compra = Number(compra || 0);
+produtosSalvos[produtosSalvos.length-1].estoque = Number(estoque || 0);
+produtosSalvos[produtosSalvos.length-1].categoria = categoria;
+
+atualizarDashboard();
+  numProdutos = numProdutos + 1;
+  document.getElementById("numProdutos").innerText = numProdutos;
+  
+  document.getElementById("novoNome").value = "";
+  document.getElementById("novoPreco").value = "";
+  document.getElementById("novoCompra").value = "";
+  document.getElementById("novoEstoque").value = "";
+  document.getElementById("novoMinimo").value = "";
+  document.getElementById("novoCodigo").value = "";
+  document.getElementById("previewFoto").style.display = "none";
+
+  alert("Produto salvo! ✅ Lucro: " + lucro + " MT");
+  document.getElementById("tela6").style.display = "none";
+  document.getElementById("tela4").style.display = "block";
+}
+var scannerAtivo = null;
+
+function iniciarScanner() {
+  document.getElementById("scanner").style.display = "block";
+  scannerAtivo = new Html5Qrcode("reader");
+  scannerAtivo.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 250, height: 150 } },
+    function(codigoLido) {
+      document.getElementById("novoCodigo").value = codigoLido;
+      alert("✅ Código lido: " + codigoLido);
+      pararScanner();
+      // Já verifica se existe!
+      for (var i = 0; i < produtosSalvos.length; i++) {
+        if (produtosSalvos[i].codigo == codigoLido) {
+          alert("⚠️ Este código já é do produto: " + produtosSalvos[i].nome);
+          break;
+        }
+      }
+    },
+    function(erro) { }
+  ).catch(function(err) {
+    alert("Não consegui abrir a câmara. Dá permissão à câmara no navegador.");
+  });
+}
+
+function pararScanner() {
+  if (scannerAtivo) {
+    scannerAtivo.stop().then(function() {
+      document.getElementById("scanner").style.display = "none";
+      scannerAtivo = null;
+    }).catch(function() {
+      document.getElementById("scanner").style.display = "none";
+    });
+  } else {
+    document.getElementById("scanner").style.display = "none";
+  }
+}
+function criarCategoria() {
+  var nova = prompt("Nome da nova categoria:");
+  if (nova && nova.trim() != "") {
+    nova = nova.trim();
+    var select = document.getElementById("novoCategoria");
+    for (var i = 0; i < select.options.length; i++) {
+      if (select.options[i].text.toLowerCase() == nova.toLowerCase()) {
+        alert("Categoria já existe!");
+        return;
+      }
+    }
+    var opt = document.createElement("option");
+    opt.text = nova;
+    opt.value = nova;
+    select.add(opt);
+    select.value = nova;
+    alert("Categoria criada: " + nova);
+  }
+}
+function atualizarDashboard() {
+  var totalVenda = 0;
+  var totalCusto = 0;
+  for (var i = 0; i < produtosSalvos.length; i++) {
+    totalVenda += produtosSalvos[i].preco * produtosSalvos[i].estoque;
+    totalCusto += produtosSalvos[i].compra * produtosSalvos[i].estoque;
+  }
+  var totalLucro = totalVenda - totalCusto;
+
+  document.getElementById("valorVenda").innerText = totalVenda + " MT";
+  document.getElementById("valorCusto").innerText = totalCusto + " MT";
+  document.getElementById("valorLucro").innerText = totalLucro + " MT";
+
+  // Margem de lucro em %
+  var margem = 0;
+  if (totalVenda > 0) {
+    margem = (totalLucro / totalVenda) * 100;
+  }
+  document.getElementById("margemLucro").innerText = Math.round(margem) + "%";
+
+  // Círculo - Azul Custo, Verde Lucro
+  if (totalVenda > 0) {
+    var pctCusto = (totalCusto / totalVenda) * 100;
+    document.getElementById("graficoPizza").style.background = "conic-gradient(#2196F3 0% " + pctCusto + "%, #2dd4a8 " + pctCusto + "% 100%)";
+    document.getElementById("textoPizza").innerHTML = "Lucro<br>" + Math.round(margem) + "%";
+  }
+}var abaAtual = "itens";
+
+function gerenciarEstoque() {
+  document.getElementById("tela4").style.display = "none";
+  document.getElementById("tela7").style.display = "block";
+  trocarAba('itens');
+}
+
+function voltarParaTela4() {
+  document.getElementById("tela7").style.display = "none";
+  document.getElementById("tela4").style.display = "block";
+}
+
+function trocarAba(aba) {
+  abaAtual = aba;
+  document.getElementById("abaItensBtn").style.borderBottom = aba == "itens" ? "3px solid #2dd4a8" : "3px solid transparent";
+  document.getElementById("abaItensBtn").style.color = aba == "itens" ? "black" : "gray";
+  document.getElementById("abaEstoqueBtn").style.borderBottom = aba == "estoque" ? "3px solid #2dd4a8" : "3px solid transparent";
+  document.getElementById("abaEstoqueBtn").style.color = aba == "estoque" ? "black" : "gray";
+  document.getElementById("barraInventario").style.display = aba == "estoque" ? "flex" : "none";
+  mostrarEstoque();
+}
+
+function mostrarEstoque() {
+  var lista = document.getElementById("listaEstoque");
+  var pesquisa = document.getElementById("pesquisaTela7").value.toLowerCase();
+  document.getElementById("numProdutosTela7").innerText = produtosSalvos.length;
+
+  var tv = 0, tc = 0;
+  for (var i = 0; i < produtosSalvos.length; i++) {
+    tv += produtosSalvos[i].preco * produtosSalvos[i].estoque;
+    tc += produtosSalvos[i].compra * produtosSalvos[i].estoque;
+  }
+  var tl = tv - tc;
+  var margem = tv > 0 ? Math.round((tl / tv) * 100) : 0;
+  document.getElementById("barraValor").innerText = tv + " MT";
+  document.getElementById("barraCusto").innerText = tc + " MT";
+  document.getElementById("barraLucro").innerText = tl + " MT";
+  document.getElementById("barraMargem").innerText = margem + "%";
+
+  lista.innerHTML = "";
+  var achou = 0;
+  for (var i = 0; i < produtosSalvos.length; i++) {
+    var p = produtosSalvos[i];
+    if (pesquisa != "" && p.nome.toLowerCase().indexOf(pesquisa) == -1 && (p.codigo || "").indexOf(pesquisa) == -1) continue;
+    achou++;
+    var foto = p.foto ? "<img src='" + p.foto + "' style='width: 50px; height: 50px; border-radius: 8px; object-fit: cover;'>" : "<div style='width: 50px; height: 50px; background: #eee; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px;'>📦</div>";
+    var direita = "";
+    var aviso = "";
+    if (abaAtual == "itens") {
+      direita = "<b>MT " + p.preco + ",00</b>";
+    } else {
+      direita = "<b>Estoque: " + p.estoque + "</b>";
+      if (p.estoque <= (p.minimo || 0)) aviso = "<br><span style='color: red; font-size: 12px; font-weight: bold;'>⚠️ ESTOQUE BAIXO</span>";
+    }
+    lista.innerHTML += "<div onclick='tocarProduto(" + i + ")' style='background: white; padding: 12px; border-radius: 10px; display: flex; gap: 12px; align-items: center; margin-bottom: 8px;'>"
+      + foto
+      + "<div style='flex: 1;'><b>" + p.nome + "</b><br><span style='color: gray; font-size: 13px;'>" + p.categoria + "</span>" + aviso + "</div>"
+      + "<div style='text-align: right;'>" + direita + "</div></div>";
+  }
+  if (achou == 0) lista.innerHTML = "<p style='text-align: center; color: gray;'>Nenhum produto encontrado.</p>";
+}
+
+function tocarProduto(i) {
+  if (abaAtual == "estoque") {
+    editarProduto(i);
+  } else {
+    var p = produtosSalvos[i];
+    var acao = confirm(p.nome + "\nPreço: " + p.preco + " MT\nEstoque: " + p.estoque + "\n\nOK para VENDER, Cancelar para fechar.");
+    if (acao) venderProduto(i);
+  }
+}
+
+function venderProduto(i) {
+  var qtd = Number(prompt("Quantas vendeste de " + produtosSalvos[i].nome + "?", "1"));
+  if (!qtd || qtd <= 0) return;
+  if (qtd > produtosSalvos[i].estoque) { alert("Só tens " + produtosSalvos[i].estoque); return; }
+  produtosSalvos[i].estoque -= qtd;
+  atualizarDashboard();
+  mostrarEstoque();
+  alert("✅ Venda feita!");
+}
+
+function editarProduto(i) {
+  var p = produtosSalvos[i];
+  var novoPreco = prompt("Novo preço de " + p.nome, p.preco);
+  if (novoPreco && Number(novoPreco) > 0) p.preco = Number(novoPreco);
+  var novoEstoque = prompt("Novo estoque de " + p.nome, p.estoque);
+  if (novoEstoque && Number(novoEstoque) >= 0) p.estoque = Number(novoEstoque);
+  atualizarDashboard();
+  mostrarEstoque();
+  alert("✅ Atualizado!");
 }
 
 </script> 
